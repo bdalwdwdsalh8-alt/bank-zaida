@@ -145,11 +145,6 @@ class _HomeScreenState extends State<HomeScreen> {
  children: [
  const Text('الرصيد المتاح', style: TextStyle(color: Colors.white70, fontSize: 13)),
  const Spacer(),
- Container(
- padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
- decoration: BoxDecoration(color: ZColors.gold, borderRadius: BorderRadius.circular(20)),
- child: const Text('', style: TextStyle(color: ZColors.greenDark, fontSize: 10, fontWeight: FontWeight.w800)),
- ),
  ],
  ),
  const SizedBox(height: 6),

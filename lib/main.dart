@@ -163,7 +163,9 @@ class _ZaidaSplashState extends State<ZaidaSplash> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Row(
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Row(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -188,12 +190,13 @@ class _ZaidaSplashState extends State<ZaidaSplash> {
                         ),
                     ],
                   ),
+                  ),
                   const SizedBox(height: 10),
                   const Text('بنك زايدة', style: TextStyle(color: ZColors.greenDark, fontSize: 22, fontWeight: FontWeight.w800)),
                 ],
               ),
             ),
-            const Positioned(bottom: 14, right: 16, child: Text('v1.0.6', style: TextStyle(color: ZColors.grey, fontSize: 11))),
+            const Positioned(bottom: 14, right: 16, child: Text('v1.0.7', style: TextStyle(color: ZColors.grey, fontSize: 11))),
             const Positioned(
               bottom: 14,
               left: 0,

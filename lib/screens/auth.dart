@@ -223,7 +223,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         textDirection: TextDirection.ltr,
                         keyboardType: TextInputType.text,
                         decoration: const InputDecoration(
-                          labelText: 'أدخل رقم الحساب (6 أرقام) أو رقم الموبايل',
+                          hintText: 'أدخل رقم الحساب (6 أرقام) أو رقم الموبايل',
                           prefixIcon: Icon(Icons.person_outline, color: ZColors.green),
                         ),
                       ),
@@ -232,7 +232,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: _pwCtrl,
                         obscureText: _obscure,
                         decoration: InputDecoration(
-                          labelText: 'ادخل كلمة المرور',
+                          hintText: 'أدخل كلمة المرور',
                           prefixIcon: const Icon(Icons.lock_outline, color: ZColors.green),
                           suffixIcon: IconButton(
                             icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: ZColors.grey),
