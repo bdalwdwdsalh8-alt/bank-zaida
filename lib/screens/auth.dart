@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -49,6 +50,22 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _busy = false;
 
   @override
+  void initState() {
+    super.initState();
+    _loadSavedAccount();
+  }
+
+  Future<void> _loadSavedAccount() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString('zaida_last_account') ?? '';
+      if (saved.isNotEmpty && mounted && _idCtrl.text.isEmpty) {
+        setState(() => _idCtrl.text = saved);
+      }
+    } catch (_) {}
+  }
+
+  @override
   void dispose() {
     _idCtrl.dispose();
     _pwCtrl.dispose();
@@ -65,6 +82,10 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     setState(() => _busy = true);
     try {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('zaida_last_account', id);
+      } catch (_) {}
       final acc = store.verifyCredentials(id, pw);
       await store.syncAccount(acc.number);
       if (!mounted) return;

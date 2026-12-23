@@ -663,6 +663,20 @@ class AppStore extends ChangeNotifier {
     if (amount > acc.balance) throw StoreException('الرصيد ما يكفي');
   }
 
+  Future<Txn> transferToExternalZaida({required String toNumber, required String toName, required double amount, String note = ''}) async {
+    final me = _active();
+    if (toNumber == me.number) throw StoreException('ما تقدر تحوّل لنفس الحساب');
+    _checkAmount(me, amount);
+    me.balance -= amount;
+    final ref = _ref();
+    final now = DateTime.now().toIso8601String();
+    final who = toName.isEmpty ? toNumber : toName;
+    final out = Txn(id: _newId(), account: me.number, type: 'transfer_out', title: 'تحويل إلى ' + who, amount: -amount, date: now, reference: ref);
+    txns.insert(0, out);
+    await _save();
+    return out;
+  }
+
   Future<Txn> transferToZaida({required String toNumber, required double amount, String note = ''}) async {
     final me = _active();
     if (toNumber == me.number) throw StoreException('ما تقدر تحوّل لنفس الحساب');

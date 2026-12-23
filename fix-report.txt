@@ -1,0 +1,7 @@
+store: external transfer :: ok
+bankak2: direct pay flow :: ok
+auth: prefs import :: ok
+auth: prefill on open :: ok
+auth: save on login :: ok
+trial wording files: lib/screens/features.dart, lib/screens/home.dart
+missing=0
