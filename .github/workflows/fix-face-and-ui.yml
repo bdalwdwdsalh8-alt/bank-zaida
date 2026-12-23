@@ -25,6 +25,7 @@ jobs:
           code=$?
           echo "exit=$code" >> patch-report.txt
           cat patch-report.txt
+          git checkout -- .github/workflows/ || true
           exit 0
       - name: Commit and push
         run: |
@@ -34,5 +35,5 @@ jobs:
           git checkout -B main
           git add -A
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
-          git commit -m "fix: bundle face models (anti_spoof checksum was wrong) + no trial wording + bottom bar links"
+          git commit -m "fix: correct anti_spoof checksum, models from assets, no trial wording, bottom bar links"
           git push origin HEAD:refs/heads/main
