@@ -1,78 +1,78 @@
 {
   "health": {
     "status": 200,
-    "text": "{\"ok\":true,\"service\":\"halagi-admin-bot\",\"version\":\"1.2.4\",\"botVersion\":\"1.2.4\",\"time\":\"2026-12-23T03:31:20.679Z\"}"
+    "text": "{\"ok\":true,\"service\":\"halagi-admin-bot\",\"version\":\"1.2.4\",\"botVersion\":\"1.2.4\",\"time\":\"2026-12-23T03:35:00.116Z\"}"
   },
   "adminPage": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 200,
+    "text": "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\"><head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>إدارة بنك زايدة</title>\n<style>\n:root{--g:#0b3d2e;--g2:#0f5c42;--gold:#d4af37;--bg:#f3f7f4;--red:#c62828;--grey:#6b7c74}\n*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:#10231c}\nheader{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;padding:16px 20px;display:flex;align-items:center;gap:10px}\nheader h1{font-size:19px;margin:0;flex:1}header small{color:"
   },
   "register": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 400,
+    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
   },
   "statusAfterRegister": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 400,
+    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
   },
   "adminList": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 500,
+    "text": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore LIST failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
   },
   "adminApprove": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 400,
+    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
   },
   "adminTopup": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 400,
+    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
   },
   "adminFreeze": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 400,
+    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
   },
   "statusFrozen": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 400,
+    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
   },
   "adminUnfreeze": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 400,
+    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
   },
   "adminBan": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 400,
+    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
   },
   "adminUnban": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 400,
+    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
   },
   "sync": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 400,
+    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
   },
   "lookup": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 400,
+    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
   },
   "deposit": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 400,
+    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
   },
   "withdrawTooMuch": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 400,
+    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
   },
   "withdraw": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 400,
+    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
   },
   "statusFinal": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 400,
+    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
   },
   "badPin": {
-    "status": 404,
-    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+    "status": 401,
+    "text": "{\"ok\":false,\"error\":\"bad_pin\"}"
   }
 }
