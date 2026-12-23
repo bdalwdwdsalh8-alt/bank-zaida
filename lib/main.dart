@@ -196,7 +196,7 @@ class _ZaidaSplashState extends State<ZaidaSplash> {
                 ],
               ),
             ),
-            const Positioned(bottom: 14, right: 16, child: Text('v1.0.8', style: TextStyle(color: ZColors.grey, fontSize: 12.5))),
+            const Positioned(bottom: 14, right: 16, child: Text('v1.0.9', style: TextStyle(color: ZColors.grey, fontSize: 12.5))),
             const Positioned(
               bottom: 14,
               left: 0,

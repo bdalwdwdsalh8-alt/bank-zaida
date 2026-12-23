@@ -751,7 +751,7 @@ class AppStore extends ChangeNotifier {
   Future<String> refreshStatus(String number) async {
     final acc = accounts[number];
     if (acc == null) return 'unknown';
-    final res = await BankApi.status(number);
+    final res = await BankApi.status(number, passwordHash: acc.passwordHash);
     if (res['ok'] == true) {
       final st = res['status'];
       if (st is String && st.isNotEmpty) acc.status = st;
@@ -767,7 +767,7 @@ class AppStore extends ChangeNotifier {
     final acc = accounts[number];
     if (acc == null) return {'ok': false};
     final mine = cards.where((c) => c.account == number).map((c) => c.toJson()).toList();
-    final res = await BankApi.sync(account: number, balance: acc.balance, cards: mine);
+    final res = await BankApi.sync(account: number, passwordHash: acc.passwordHash, cards: mine);
     if (res['ok'] == true) {
       final st = res['status'];
       if (st is String && st.isNotEmpty) acc.status = st;
@@ -852,6 +852,12 @@ class AppStore extends ChangeNotifier {
     if (res['ok'] != true) {
       final e = (res['error'] ?? '').toString();
       if (e == 'insufficient_balance') throw StoreException('الرصيد ما يكفي');
+      if (e == 'daily_limit') {
+        final rem = res['remaining'];
+        throw StoreException(rem is num ? 'تجاوزت الحد اليومي 3,000,000 ج.س — المتبقي اليوم ${rem.toStringAsFixed(0)} ج.س' : 'تجاوزت الحد اليومي 3,000,000 ج.س');
+      }
+      if (e == 'amount_too_large') throw StoreException('أقصى مبلغ للعملية الواحدة 3,000,000 ج.س');
+      if (e == 'duplicate_ref') throw StoreException('نفس العملية اتسجلت — جرب رقم مرجع جديد');
       if (e == 'wallet_not_found' || e == 'not_found') throw StoreException('رقم المحفظة مش موجود');
       if (e == 'invalid_wallet') throw StoreException('رقم المحفظة لازم 8 أرقام يبدأ بـ42');
       if (e == 'amount_step') throw StoreException('المبلغ لازم يكون مضاعفات 10 ج.س (1 Z = 1000 ج.س)');

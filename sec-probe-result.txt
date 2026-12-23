@@ -1,0 +1,38 @@
+
+[health] GET /health
+  got: 200 {"ok":true,"service":"halagi-admin-bot","version":"1.2.4","botVersion":"1.2.4","time":"2026-12-23T21:32:54.351Z"}
+  after-fix expects: 200
+
+[status-no-password] GET /api/zaida-status?account=242580
+  got: 200 {"ok":true,"account":"242580","status":"approved","frozen":false,"balance":1000025620,"topupTotal":1000000620,"name":"[name len=8]","resetStatus":null}
+  after-fix expects: 200 WITHOUT balance/topupTotal (only status/name/frozen)
+
+[sync-no-password] POST /api/zaida-sync {"account":"242580"}
+  got: 200 {"ok":true,"account":"242580","status":"approved","frozen":false,"balance":1000025620,"topupTotal":1000000620,"name":"[name len=8]"}
+  after-fix expects: 401 missing_password_hash (hole if 200 with balance)
+
+[sync-balance-no-password-nonexistent] POST /api/zaida-sync {"account":"999998","balance":5000000}
+  got: 404 {"ok":false,"error":"not_found"}
+  after-fix expects: 404 not_found
+
+[transfer-oversized] POST /api/zaida-transfer {"from":"242580","to":"820544","amount":1000000000000,"passwordHash":"0000000000000000000000000000000000000000000000000000000000000000"}
+  got: 401 {"ok":false,"error":"wrong_password"}
+  after-fix expects: 400 amount_too_large (or 401 wrong_password before deploy)
+
+[register-bad-input] POST /api/zaida-register {"account":"12","name":"x"}
+  got: 400 {"ok":false,"error":"invalid_account"}
+  after-fix expects: 400 invalid_account
+
+[admin-wrong-pin] POST /api/zaida-admin/list {"pin":"000000"}
+  got: 401 {"ok":false,"error":"bad_pin"}
+  after-fix expects: 401 bad_pin or 503 pin_not_configured
+
+[admin-page] GET /api/zaida-admin
+  got: 200 <!DOCTYPE html> <html lang="ar" dir="rtl"><head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>إدارة بنك زايدة</title> <style> :root{--g:#0b3d2e;--g2:#0f5c42;--gold:#d4af37;--bg:#f3f7f4;--red:#c62828;--grey:#6b7c74} *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:#
+  after-fix expects: 200 html (no secret in page)
+
+[wallet-lookup-unknown] GET /api/zaida-wallet-lookup?walletNo=42000000
+  got: 404 {"ok":false,"error":"site_404","site":{"error":"bad_response","text":"error code: 1042\n","url":"https://zaida.bdalwdwdsalh8.workers.dev/api/bank/wallet-lookup"},"siteStatus":404}
+  after-fix expects: 404 not_found
+
+DONE

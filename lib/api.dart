@@ -45,8 +45,10 @@ class BankApi {
   }
 
   /// Current status of an account: pending / approved / rejected / banned.
-  static Future<Map<String, dynamic>> status(String account) {
-    return _get('/api/zaida-status?account=$account');
+  /// With [passwordHash] the server also returns balance, top-up total and the daily limit.
+  static Future<Map<String, dynamic>> status(String account, {String passwordHash = ''}) {
+    if (passwordHash.isEmpty) return _get('/api/zaida-status?account=$account');
+    return _post('/api/zaida-status', {'account': account, 'passwordHash': passwordHash});
   }
 
   /// Sends an account-recovery request (face photo) to the owner for approval.
@@ -64,11 +66,12 @@ class BankApi {
     return _post('/api/zaida-reset', {'account': account, 'passwordHash': passwordHash});
   }
 
-  /// Pushes the local balance and cards, and pulls status / top-ups / freeze flag.
-  static Future<Map<String, dynamic>> sync({required String account, required double balance, List<Map<String, dynamic>> cards = const []}) {
+  /// Pulls status / balance / top-ups / freeze flag. The server balance is authoritative:
+  /// the server ignores any balance the app sends, so none is sent.
+  static Future<Map<String, dynamic>> sync({required String account, required String passwordHash, List<Map<String, dynamic>> cards = const []}) {
     return _post('/api/zaida-sync', {
       'account': account,
-      'balance': balance,
+      'passwordHash': passwordHash,
       if (cards.isNotEmpty) 'cards': cards,
     });
   }
