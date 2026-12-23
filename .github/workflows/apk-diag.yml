@@ -1,0 +1,65 @@
+name: Diagnose APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download release APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p diag
+          gh release download apk -R "${{ github.repository }}" -p 'app-*-release.apk' -D diag --clobber
+          ls -l diag
+          sha256sum diag/*
+
+      - name: Inspect
+        run: |
+          set +e
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          {
+            echo "build-tools: $BT"
+            for APK in diag/*.apk; do
+              echo
+              echo "######## $APK"
+              echo "-- size"; stat -c%s "$APK"
+              echo "-- sha256"; sha256sum "$APK" | cut -d' ' -f1
+              echo "-- file"; file "$APK"
+              echo "-- first bytes"; xxd -l 16 "$APK"
+              echo "-- last 64 bytes"; xxd -s -64 "$APK"
+              echo "-- unzip -t summary"; unzip -t "$APK" 2>&1 | tail -3
+              echo "-- unzip -t errors"; unzip -t "$APK" 2>&1 | grep -iE "error|bad|invalid|corrupt|mismatch" | head -20
+              echo "-- entries count"; unzip -l "$APK" | tail -1
+              echo "-- duplicate names"; unzip -Z1 "$APK" | sort | uniq -d | head
+              echo "-- META-INF entries"; unzip -l "$APK" | grep -i META-INF | head -20
+              echo "-- entries >1MB stored (not deflated)"; unzip -v "$APK" | awk '$3+0>1000000 && $2!="Defl:N"' | head -30
+              echo "-- resources.arsc"; unzip -v "$APK" resources.arsc
+              echo "-- AndroidManifest.xml"; unzip -v "$APK" AndroidManifest.xml
+              echo "-- lib entries"; unzip -v "$APK" 'lib/*' | head -40
+              echo "-- apksigner verbose"; "$BT/apksigner" verify --verbose --print-certs "$APK" 2>&1
+              echo "-- apksigner min-sdk 21"; "$BT/apksigner" verify --min-sdk-version 21 --verbose "$APK" 2>&1 | head -14
+              echo "-- zipalign -c 4"; "$BT/zipalign" -c -v 4 "$APK" 2>&1 | head -12
+              echo "-- zipalign -c -p 4"; "$BT/zipalign" -c -p -v 4 "$APK" 2>&1 | head -12
+              echo "-- zipalign -c -P 16 4"; "$BT/zipalign" -c -P 16 -v 4 "$APK" 2>&1 | head -12
+              echo "-- badging"; "$BT/aapt" dump badging "$APK" 2>&1 | head -25
+              echo "-- manifest xmltree"; "$BT/aapt" dump xmltree "$APK" AndroidManifest.xml 2>&1 | head -70
+            done
+          } > apk-diag.md 2>&1
+          head -80 apk-diag.md
+
+      - name: Commit report
+        run: |
+          git config user.name "zaida-bot"
+          git config user.email "zaida-bot@users.noreply.github.com"
+          git add apk-diag.md
+          git commit -m "diag: apk inspection report [skip ci]" || true
+          git push origin HEAD:main
