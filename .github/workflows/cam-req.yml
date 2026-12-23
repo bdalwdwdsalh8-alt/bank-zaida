@@ -1,0 +1,36 @@
+name: Add runtime camera permission
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Apply
+        run: |
+          node tools/add_camera_req2.mjs
+          grep -c 'permission_handler' pubspec.yaml || true
+          grep -c 'Permission.camera.request' lib/face_verify.dart || true
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "zaida-bot"
+          git config user.email "zaida-bot@users.noreply.github.com"
+          git checkout -B main
+          git checkout -- .github/workflows/ || true
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "feat: ask for camera permission at runtime with clear message"
+          git push origin HEAD:refs/heads/main
