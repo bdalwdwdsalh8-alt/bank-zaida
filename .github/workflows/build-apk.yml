@@ -151,19 +151,35 @@ jobs:
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           echo "build-tools: $BT"
           EXPECTED_VERSION="${{ steps.ver.outputs.version }}"
+          BUILD_NO="$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f2)"
+          EXPECTED_ARM64=$((2000 + BUILD_NO))
+          EXPECTED_V7A=$((1000 + BUILD_NO))
           count=0
           for apk in build/app/outputs/flutter-apk/*.apk; do
             count=$((count+1))
             echo "=== $apk"
             ls -l "$apk"
             sha256sum "$apk"
-            "$BT/apksigner" verify --verbose --print-certs "$apk" | tee /tmp/apksigner.txt | head -12
+            "$BT/apksigner" verify --verbose --print-certs "$apk" | tee /tmp/apksigner.txt | head -20
             grep -q 'Verifies' /tmp/apksigner.txt
+            grep -q 'Verified using v1 scheme (JAR signing): true' /tmp/apksigner.txt
+            grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' /tmp/apksigner.txt
+            grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' /tmp/apksigner.txt
+            echo "signing schemes verified: v1=true v2=true v3=true"
+            "$BT/zipalign" -c -P 16 4 "$apk"
+            echo "zipalign -c -P 16 4: OK"
             "$BT/aapt" dump badging "$apk" > /tmp/badging.txt
             grep -E "^(package:|application-label:|sdkVersion:|targetSdkVersion:|native-code:)" /tmp/badging.txt
             grep -q "package: name='com.zaida.bankzaida'" /tmp/badging.txt
             grep -q "versionName='$EXPECTED_VERSION'" /tmp/badging.txt
             grep -q "application-label:'زايدة'" /tmp/badging.txt
+            if echo "$apk" | grep -q 'arm64-v8a'; then
+              grep -q "versionCode='$EXPECTED_ARM64'" /tmp/badging.txt
+              echo "versionCode OK: $EXPECTED_ARM64"
+            else
+              grep -q "versionCode='$EXPECTED_V7A'" /tmp/badging.txt
+              echo "versionCode OK: $EXPECTED_V7A"
+            fi
           done
           if [ "$count" -ne 2 ]; then
             echo "ERROR: expected 2 APKs (arm64-v8a + armeabi-v7a) but built $count" >&2
@@ -191,7 +207,7 @@ jobs:
           set -euo pipefail
           VER="$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f1)"
           BUILD="$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f2)"
-          NOTES=$(printf 'تطبيق «بنك زايدة» (اسمه على الشاشة: زايدة) — v%s (%s) — حسابك يحتاج موافقة المشرف قبل فتحه، وكل بياناتك وأرصدتك محفوظة في حسابك.\n\n- تسجيل حساب جديد: كلمة المرور، الاسم، رقم الموبايل مع رمز الدولة (+249)، الإيميل، تاريخ الميلاد، الجنس، التحقق من الوجه، مستند الهوية.\n- بعد التسجيل يعطيك التطبيق رقم حساب بنكي (6 أرقام) — احفظه، به تدخل مع كلمة المرور.\n- نسيت كلمة المرور؟ من شاشة الدخول: رقم الحساب ← تحقق من الوجه ← موافقة الإدارة ← كلمة مرور جديدة.\n- الرئيسية: تحويلات، دفع فواتير، تفاصيل الحساب، سحب بدون بطاقة، بنك زايدة PAY (QR)، رصيد كاشي، الوقود، خدمات أخرى، ودائع استثمارية، مستفيدون، معاملات، بطاقات، طلبات، أمر دفع دائم، الضبط، التجارة الإلكترونية، عملات أجنبية.\n- الجلسة تنتهي بعد 10 دقائق ويسأل عن تسجيل الدخول مرة ثانية.\n\nالجديد: خط Tajawal موحّد، شاشة افتتاح متحركة، شاشات بنكك الجديدة (تفاصيل الحساب، كشف الحساب، QR، الفواتير، الوقود، رصيد كاشي، خدمات أخرى، طلب الودائع، المعاملات السابقة، إدارة المستفيدين، التحويلات).\n\nالتثبيت: app-arm64-v8a-release.apk للهواتف الحديثة أو app-armeabi-v7a-release.apk للهواتف 32-بت.\n' "$VER" "$BUILD")
+          NOTES=$(printf 'تطبيق «بنك زايدة» (اسمه على الشاشة: زايدة) — v%s (%s) — حسابك يحتاج موافقة المشرف قبل فتحه، وكل بياناتك وأرصدتك محفوظة في حسابك.\n\n- تسجيل حساب جديد: كلمة المرور، الاسم، رقم الموبايل مع رمز الدولة (+249)، الإيميل، تاريخ الميلاد، الجنس، التحقق من الوجه، مستند الهوية.\n- بعد التسجيل يعطيك التطبيق رقم حساب بنكي (6 أرقام) — احفظه، به تدخل مع كلمة المرور.\n- نسيت كلمة المرور؟ من شاشة الدخول: رقم الحساب ← تحقق من الوجه ← موافقة الإدارة ← كلمة مرور جديدة.\n- الرئيسية: تحويلات، دفع فواتير، تفاصيل الحساب، سحب بدون بطاقة، بنك زايدة PAY (QR)، رصيد كاشي، الوقود، خدمات أخرى، ودائع استثمارية، مستفيدون، معاملات، بطاقات، طلبات، أمر دفع دائم، الضبط، التجارة الإلكترونية، عملات أجنبية.\n- الجلسة تنتهي بعد 10 دقائق ويسأل عن تسجيل الدخول مرة ثانية.\n\nالجديد في v1.0.7: إصلاح التثبيت على أندرويد (الحزمة صارت موقّعة بـ v1 + v2 + v3 ومحاذاة 16KB بدل v2 فقط، فما عادت رسالة «الحزمة تبدو غير صالحة») + «دفع مباشر» يقبل رقم محفظة موقع زايدة (8 أرقام تبدأ بـ 42) ويحوّل من حسابك البنكي إلى محفظة الموقع (1 Z = 1000 ج.س) مع كارت «محفظة زايدة» واسم صاحب المحفظة قبل التأكيد + شاشة افتتاح بنمط «بنكك»، خط Tajawal موحّد، حفظ رقم الحساب، وإزالة أي كلمة «تجريبي».\n\nالتثبيت: app-arm64-v8a-release.apk للهواتف الحديثة أو app-armeabi-v7a-release.apk للهواتف 32-بت.\n' "$VER" "$BUILD")
           gh release view apk >/dev/null 2>&1 || gh release create apk --title "بنك زايدة — Zaida Bank (APK)" --notes "$NOTES"
           gh release upload apk build/app/outputs/flutter-apk/*.apk --clobber
           gh release edit apk --title "بنك زايدة — Zaida Bank (APK)" --notes "$NOTES"
