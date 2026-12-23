@@ -42,6 +42,16 @@ jobs:
       - name: Flutter version
         run: flutter --version
 
+      - name: Download Tajawal fonts
+        run: |
+          set -euo pipefail
+          mkdir -p assets/fonts
+          base="https://raw.githubusercontent.com/google/fonts/main/ofl/tajawal"
+          curl -fsSL --retry 3 -o assets/fonts/Tajawal-Regular.ttf "$base/Tajawal-Regular.ttf"
+          curl -fsSL --retry 3 -o assets/fonts/Tajawal-Bold.ttf "$base/Tajawal-Bold.ttf"
+          curl -fsSL --retry 3 -o assets/fonts/Tajawal-ExtraBold.ttf "$base/Tajawal-ExtraBold.ttf"
+          ls -l assets/fonts
+
       - name: Bundle face models into assets (no first-run download)
         run: |
           set -euo pipefail
@@ -181,7 +191,7 @@ jobs:
           set -euo pipefail
           VER="$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f1)"
           BUILD="$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f2)"
-          NOTES=$(printf 'تطبيق «بنك زايدة» (اسمه على الشاشة: زايدة) — v%s (%s) — حسابك بيحتاج موافقة المشرف قبل فتحه، وكل بياناتك وأرصدتك محفوظة في حسابك.\n\n- تسجيل حساب جديد: كلمة المرور، الاسم، رقم الموبايل مع رمز الدولة (+249)، الإيميل، تاريخ الميلاد، الجنس، التحقق من الوجه، مستند الهوية (جواز / رقم وطني / رخصة قيادة / رقم قومي).\n- بعد التسجيل يعطيك التطبيق رقم حساب بنكي عشوائي (16 رقم) — احفظه، به تدخل مع كلمة المرور.\n- كل حساب جديد يحتاج موافقة المشرف عبر البوت قبل فتح الحساب.\n- الرئيسية: تحويلات، دفع فواتير، تفاصيل الحساب، سحب بدون بطاقة، بنك زايدة PAY (QR)، ودائع استثمارية، مستفيدون، معاملات، بطاقات، طلبات، أمر دفع دائم، الضبط، التجارة الإلكترونية، عملات أجنبية.\n- الجلسة تنتهي بعد 10 دقائق ويسأل عن تسجيل الدخول مرة ثانية.\n\nالجديد في هذه النسخة: ملفات التحقق من الوجه صارت داخل التطبيق (ما تحتاج إنترنت أول مرة)، وإصلاح خطأ كان يمنع إكمال التحقق.\n\nالتثبيت: app-arm64-v8a-release.apk للهواتف الحديثة أو app-armeabi-v7a-release.apk للهواتف 32-بت.\n' "$VER" "$BUILD")
+          NOTES=$(printf 'تطبيق «بنك زايدة» (اسمه على الشاشة: زايدة) — v%s (%s) — حسابك يحتاج موافقة المشرف قبل فتحه، وكل بياناتك وأرصدتك محفوظة في حسابك.\n\n- تسجيل حساب جديد: كلمة المرور، الاسم، رقم الموبايل مع رمز الدولة (+249)، الإيميل، تاريخ الميلاد، الجنس، التحقق من الوجه، مستند الهوية.\n- بعد التسجيل يعطيك التطبيق رقم حساب بنكي (6 أرقام) — احفظه، به تدخل مع كلمة المرور.\n- نسيت كلمة المرور؟ من شاشة الدخول: رقم الحساب ← تحقق من الوجه ← موافقة الإدارة ← كلمة مرور جديدة.\n- الرئيسية: تحويلات، دفع فواتير، تفاصيل الحساب، سحب بدون بطاقة، بنك زايدة PAY (QR)، رصيد كاشي، الوقود، خدمات أخرى، ودائع استثمارية، مستفيدون، معاملات، بطاقات، طلبات، أمر دفع دائم، الضبط، التجارة الإلكترونية، عملات أجنبية.\n- الجلسة تنتهي بعد 10 دقائق ويسأل عن تسجيل الدخول مرة ثانية.\n\nالجديد: خط Tajawal موحّد، شاشة افتتاح متحركة، شاشات بنكك الجديدة (تفاصيل الحساب، كشف الحساب، QR، الفواتير، الوقود، رصيد كاشي، خدمات أخرى، طلب الودائع، المعاملات السابقة، إدارة المستفيدين، التحويلات).\n\nالتثبيت: app-arm64-v8a-release.apk للهواتف الحديثة أو app-armeabi-v7a-release.apk للهواتف 32-بت.\n' "$VER" "$BUILD")
           gh release view apk >/dev/null 2>&1 || gh release create apk --title "بنك زايدة — Zaida Bank (APK)" --notes "$NOTES"
           gh release upload apk build/app/outputs/flutter-apk/*.apk --clobber
           gh release edit apk --title "بنك زايدة — Zaida Bank (APK)" --notes "$NOTES"
