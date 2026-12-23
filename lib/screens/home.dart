@@ -114,7 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('$greet، $firstName', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: ZColors.greenDark)),
-                        Text('بنك زايدة — نسخة تجريبية', style: TextStyle(fontSize: 11, color: ZColors.grey.withValues(alpha: 0.9))),
+                        Text('بنك زايدة — بنك زايدة', style: TextStyle(fontSize: 11, color: ZColors.grey.withValues(alpha: 0.9))),
                       ],
                     ),
                   ),

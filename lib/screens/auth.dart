@@ -7,12 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../face_verify.dart';
 import '../main.dart';
 import '../store.dart';
 import '../submit.dart';
 import '../ui.dart';
+import 'bank_info.dart';
 
 Widget zLogo({double size = 92}) {
   return ClipRRect(
@@ -128,7 +130,7 @@ class _LoginScreenState extends State<LoginScreen> {
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('بنك زايدة'),
-        content: const Text('شارك التطبيق مع أصحابك — نسخة تجريبية بهوية زايدة.'),
+        content: const Text('شارك التطبيق مع أصحابك — بنك زايدة، الخدمات المالية الرقمية من زايدة.'),
         actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('حسناً'))],
       ),
     );
@@ -143,6 +145,26 @@ class _LoginScreenState extends State<LoginScreen> {
         actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('حسناً'))],
       ),
     );
+  }
+
+  static const String kZaidaSite = 'https://zaida.bdalwdwdsalh8.workers.dev';
+  static const String kZaidaFacebook = 'https://www.facebook.com/1596167180239159';
+
+  Future<void> _openUrl(String url) async {
+    try {
+      final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      if (!ok && mounted) zSnack(context, 'ما قدرنا نفتح الرابط — تأكد إن في متصفح', error: true);
+    } catch (_) {
+      if (mounted) zSnack(context, 'ما قدرنا نفتح الرابط — تأكد إن في متصفح', error: true);
+    }
+  }
+
+  void _openSite() => _openUrl(kZaidaSite);
+
+  void _openFacebook() => _openUrl(kZaidaFacebook);
+
+  void _openBankInfo() {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BankInfoScreen()));
   }
 
   @override
@@ -184,7 +206,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'نسخة تجريبية — لا تتم أي عمليات مصرفية حقيقية',
+                        'حوّل، استلم، وادفع من محفظتك بسهولة وأمان',
                         style: TextStyle(color: ZColors.goldSoft.withValues(alpha: 0.9), fontSize: 12),
                       ),
                       const SizedBox(height: 18),
@@ -276,10 +298,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _bottomItem(Icons.account_balance, 'بنك زايدة', () => _infoDialog('بنك زايدة', 'نسخة تجريبية من بنك زايدة — كل البيانات محفوظة على جهازك فقط.')),
-                    _bottomItem(Icons.location_on_outlined, 'مواقعنا', () => _infoDialog('مواقعنا', 'فروع تجريبية: الخرطوم — شارع الجمهورية، الخرطوم — بحري، أم درمان — المهندسين.')),
-                    _bottomItem(Icons.help_outline, 'المساعدة', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HelpScreen()))),
-                    _bottomItem(Icons.facebook, 'فيسبوك', () => _infoDialog('فيسبوك', 'صفحة زايدة على فيسبوك: Zaidaزايدة')),
+                    _bottomItem(Icons.account_balance, 'بنك زايدة', _openBankInfo),
+                    _bottomItem(Icons.public, 'موقعنا', _openSite),
+                    _bottomItem(Icons.help_outline, 'المساعدة', _openSite),
+                    _bottomItem(Icons.facebook, 'فيسبوك', _openFacebook),
                   ],
                 ),
               ),
@@ -483,7 +505,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               Center(child: zLogo(size: 64)),
               const SizedBox(height: 8),
               const Text(
-                'بنك زايدة — نسخة تجريبية',
+                'بنك زايدة',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: ZColors.greenDark),
               ),
@@ -899,7 +921,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('استرجاع كلمة المرور (نسخة تجريبية — محلياً على هذا الجهاز)', style: TextStyle(color: ZColors.grey, fontSize: 13)),
+              const Text('استرجاع كلمة المرور — تحقق من رقم الحساب ورقم الموبايل المسجّل', style: TextStyle(color: ZColors.grey, fontSize: 13)),
               const SizedBox(height: 12),
               TextField(
                 controller: _accCtrl,
@@ -940,7 +962,7 @@ class HelpScreen extends StatelessWidget {
       ['متى أقدر أدخل حسابي؟', 'بعد ما يوافق المشرف على فتح الحساب من البوت. من شاشة «حالة الحساب» تقدر تحدّث الحالة.'],
       ['كيف أدخل؟', 'برقم الحساب (16 رقم) وكلمة المرور، أو بزر «تسجيل الدخول بالوجه».'],
       ['ليش تنتهي الجلسة؟', 'لأمانك: الجلسة تنتهي بعد 10 دقائق وتحتاج تسجّل الدخول مرة ثانية، وأيضاً لما تسكّر التطبيق.'],
-      ['هل هذا بنك حقيقي؟', 'لا — نسخة تجريبية بالكامل. كل الأرصدة والعمليات وهمية ومحفوظة على جهازك.'],
+      ['هل هذا بنك حقيقي؟', 'بنك زايدة خدمة مالية رقمية من زايدة. حسابك بيحتاج موافقة المشرف قبل الاستخدام، وبياناتك وأرصدتك محفوظة في حسابك.'],
     ];
     return Scaffold(
       appBar: AppBar(title: const Text('المساعدة')),

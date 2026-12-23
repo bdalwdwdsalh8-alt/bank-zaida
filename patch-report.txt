@@ -1,0 +1,36 @@
+release notes: no trial wording found to change
+patched files:
+  lib/face_verify.dart ::   '5d573d20b795a19d7b2a0f67cc4c1130ce8ec
+  lib/face_verify.dart :: block   static Future<Uint8List> load(_ModelSp
+  lib/face_verify.dart ::   static Future<void> _download(String u
+  lib/face_verify.dart ::           total += chunk.length;
+  lib/face_verify.dart ::       final digest = digestSink.value;\n 
+  lib/face_verify.dart ::       final bytes = await file.readAsByt
+  lib/face_verify.dart :: class FaceModels {\n  Interpreter? _faceN
+  lib/face_verify.dart ::       bytes = await _ModelStore.load(spe
+  lib/face_verify.dart ::   String? _modelsIssue;\n  String? _model
+  lib/face_verify.dart ::     if (_modelsIssue == 'model_download'
+  lib/face_verify.dart :: block   Future<void> _prepareModels() async {
+  lib/face_verify.dart ::                         if (_modelsLoadi
+  lib/face_verify.dart ::                               if (_model
+  lib/face_verify.dart ::                         onPressed: (_sta
+  lib/screens/auth.dart :: import 'package:path_provider/path_provi
+  lib/screens/auth.dart :: import '../ui.dart';
+  lib/screens/auth.dart :: content: const Text('شارك التطبيق مع أصح
+  lib/screens/auth.dart ::                         'نسخة تجريبية — 
+  lib/screens/auth.dart ::                 'بنك زايدة — نسخة تجريبي
+  lib/screens/auth.dart ::               const Text('استرجاع كلمة ا
+  lib/screens/auth.dart ::       ['هل هذا بنك حقيقي؟', 'لا — نسخة ت
+  lib/screens/auth.dart ::                     _bottomItem(Icons.ac
+  lib/screens/auth.dart ::   @override\n  Widget build(BuildContext 
+  lib/screens/bank_info.dart :: created
+  pubspec.yaml :: version: 1.0.0+1
+  pubspec.yaml ::   tflite_flutter: ^0.11.0
+  pubspec.yaml ::   assets:\n    - assets/icon.png
+  .github/workflows/build-apk.yml ::       - name: Install dependencies\n     
+  lib/ui.dart :: demo wording replaced
+  lib/screens/common.dart :: demo wording replaced
+  lib/screens/features.dart :: demo wording replaced
+  lib/screens/home.dart :: demo wording replaced
+no demo/trial wording left in lib/
+exit=0

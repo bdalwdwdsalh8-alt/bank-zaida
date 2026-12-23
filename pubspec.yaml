@@ -1,7 +1,7 @@
 name: bank_zaida
 description: "بنك زايدة — Zaida Bank (نسخة تجريبية)"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -21,6 +21,7 @@ dependencies:
   camera: ^0.10.6
   google_mlkit_face_detection: ^0.11.0
   tflite_flutter: ^0.11.0
+  url_launcher: ^6.3.0
 
 dev_dependencies:
   flutter_test:
@@ -31,3 +32,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon.png
+    - assets/models/face_net.tflite
+    - assets/models/anti_spoof.tflite

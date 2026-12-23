@@ -579,7 +579,7 @@ class AccountDetailsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          const Text('نسخة تجريبية — لا تتم أي عمليات مصرفية حقيقية', textAlign: TextAlign.center, style: TextStyle(color: ZColors.grey, fontSize: 11)),
+          const Text('بنك زايدة — لا تتم أي عمليات مصرفية حقيقية', textAlign: TextAlign.center, style: TextStyle(color: ZColors.grey, fontSize: 11)),
         ],
       ),
     );
@@ -1523,7 +1523,7 @@ class SettingsScreen extends StatelessWidget {
         children: [
           _menuTile(context, Icons.lock_outline, 'تعديل كلمة المرور', 'تغيير كلمة مرور الدخول', () => _changePassword(context)),
           _menuTile(context, Icons.face_retouching_natural, acc.faceEnrolled ? 'إعادة تسجيل الوجه' : 'تفعيل الدخول بالوجه', 'دخول سريع بالوجه بدون كلمة مرور', () => _enrollFace(context)),
-          _menuTile(context, Icons.info_outline, 'عن التطبيق', 'بنك زايدة — نسخة تجريبية 1.0.0', () => zAlert(context, 'عن التطبيق', 'بنك زايدة — نسخة تجريبية 1.0.0.\nكل البيانات محفوظة على جهازك، ولا يوجد أي اتصال بأي بنك حقيقي.\nالاتصال بالإنترنت فقط لإرسال طلب فتح الحساب ومزامنة الحالة/الشحن.')),
+          _menuTile(context, Icons.info_outline, 'عن التطبيق', 'بنك زايدة — بنك زايدة 1.0.0', () => zAlert(context, 'عن التطبيق', 'بنك زايدة — بنك زايدة 1.0.0.\nكل البيانات محفوظة على جهازك، ولا يوجد أي اتصال بأي بنك حقيقي.\nالاتصال بالإنترنت فقط لإرسال طلب فتح الحساب ومزامنة الحالة/الشحن.')),
           _menuTile(context, Icons.restart_alt, 'إعادة تعيين البيانات التجريبية', 'مسح الحسابات والعمليات المحفوظة على الجهاز', () async {
             final ok = await zConfirm(context, 'إعادة تعيين', 'سيتم مسح كل الحسابات والعمليات المحفوظة على هذا الجهاز. متأكد؟');
             if (ok && context.mounted) {

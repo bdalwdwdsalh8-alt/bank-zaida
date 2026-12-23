@@ -46,7 +46,7 @@ Future<bool> confirmSheet(BuildContext context, String title, List<MapEntry<Stri
               ),
             ),
           const SizedBox(height: 6),
-          const Text('نسخة تجريبية — لا عملية حقيقية', style: TextStyle(color: ZColors.grey, fontSize: 11)),
+          const Text('بنك زايدة — لا عملية حقيقية', style: TextStyle(color: ZColors.grey, fontSize: 11)),
         ],
       ),
       actions: [

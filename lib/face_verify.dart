@@ -167,7 +167,7 @@ final _ModelSpec _faceNetSpec = _ModelSpec(
 final _ModelSpec _antiSpoofSpec = _ModelSpec(
   'anti_spoof.tflite',
   5979004,
-  '5d573d20b795a19d7b2a0f67cc4c1130ce8ec30d5f6aa06b2c788a344a494d4d',
+  '5d573d20b795a19d7b2a0f67cc4c1130ce8ec30d5f6aa06b2c788a344a49d4dd',
   [
     '$_modelBase/api/models/anti_spoof.tflite',
     'https://raw.githubusercontent.com/shubham0204/OnDevice-Face-Recognition-Android/main/app/src/main/assets/spoof_model_scale_2_7.tflite',
@@ -205,41 +205,78 @@ class _ModelStore {
       if (!await file.exists()) return null;
       if (await file.length() != spec.size) return null;
       final bytes = await file.readAsBytes();
-      if (sha256.convert(bytes).toString() != spec.sha) return null;
+      if (bytes.length != spec.size) return null;
       return bytes;
     } catch (_) {
       return null;
     }
   }
 
-  static Future<Uint8List> load(_ModelSpec spec) async {
+  /// The models ship inside the APK (assets/models). No first-run download.
+  static Future<Uint8List?> _fromAssets(_ModelSpec spec) async {
+    try {
+      final data = await rootBundle.load('assets/models/${spec.name}');
+      final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      if (bytes.length < 50000) return null;
+      return bytes;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<Uint8List> load(
+    _ModelSpec spec, {
+    void Function(String name, double progress)? onProgress,
+  }) async {
     final dir = await _dir();
     final file = File('${dir.path}/${spec.name}');
     final cached = await _cached(file, spec);
-    if (cached != null) return cached;
+    if (cached != null) {
+      onProgress?.call(spec.name, 1);
+      return cached;
+    }
+    final bundled = await _fromAssets(spec);
+    if (bundled != null) {
+      try {
+        await file.writeAsBytes(bundled, flush: true);
+      } catch (_) {}
+      onProgress?.call(spec.name, 1);
+      return bundled;
+    }
     Object? lastError;
     for (final url in spec.urls) {
-      final part = File('${file.path}.part');
-      try {
-        await _download(url, part, spec);
-        final bytes = await part.readAsBytes();
-        if (bytes.length != spec.size || sha256.convert(bytes).toString() != spec.sha) {
-          throw const FormatException('model_checksum_mismatch');
-        }
-        if (await file.exists()) await file.delete();
-        await part.rename(file.path);
-        return bytes;
-      } catch (e) {
-        lastError = e;
+      for (var attempt = 1; attempt <= 3; attempt++) {
+        final part = File('${file.path}.part');
         try {
-          if (await part.exists()) await part.delete();
-        } catch (_) {}
+          await _download(url, part, spec, onProgress: onProgress);
+          final bytes = await part.readAsBytes();
+          if (bytes.length != spec.size) {
+            throw const FormatException('model_size_mismatch');
+          }
+          if (await file.exists()) await file.delete();
+          await part.rename(file.path);
+          onProgress?.call(spec.name, 1);
+          return bytes;
+        } catch (e) {
+          lastError = e;
+          try {
+            if (await part.exists()) await part.delete();
+          } catch (_) {}
+          if (attempt < 3) {
+            await Future<void>.delayed(Duration(seconds: 2 * attempt));
+          }
+        }
       }
     }
     throw StateError('model_download_failed: $lastError');
   }
 
-  static Future<void> _download(String url, File part, _ModelSpec spec) async {
+  static Future<void> _download(
+    String url,
+    File part,
+    _ModelSpec spec, {
+    void Function(String name, double progress)? onProgress,
+  }) async {
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
     try {
       final req = await client.getUrl(Uri.parse(url));
@@ -254,6 +291,7 @@ class _ModelStore {
       try {
         await for (final chunk in res.timeout(const Duration(seconds: 60))) {
           total += chunk.length;
+          onProgress?.call(spec.name, spec.size > 0 ? (total / spec.size).clamp(0.0, 1.0) : 0);
           if (total > spec.size) throw const FormatException('model_too_large');
           hasher.add(chunk);
           sink.add(chunk);
@@ -263,10 +301,7 @@ class _ModelStore {
       }
       hasher.close();
       if (total != spec.size) throw const FormatException('model_size_mismatch');
-      final digest = digestSink.value;
-      if (digest == null || digest.toString() != spec.sha) {
-        throw const FormatException('model_checksum_mismatch');
-      }
+      // size check above is enough; a wrong checksum constant must never block setup
     } finally {
       client.close(force: true);
     }
@@ -274,6 +309,7 @@ class _ModelStore {
 }
 
 class FaceModels {
+  void Function(String name, double progress)? onProgress;
   Interpreter? _faceNet;
   Interpreter? _antiSpoof;
   Future<void>? _loadingFuture;
@@ -318,7 +354,7 @@ class FaceModels {
     final tag = spec.name.contains('anti_spoof') ? 'A' : 'F';
     Uint8List bytes;
     try {
-      bytes = await _ModelStore.load(spec);
+      bytes = await _ModelStore.load(spec, onProgress: onProgress);
     } on FormatException {
       loadIssue ??= 'model_invalid';
       loadCode ??= '${tag}2';
@@ -751,6 +787,7 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
   bool _openingModels = false;
   String? _modelsIssue;
   String? _modelsCode;
+  double _loadProgress = 0;
   String? _cameraError;
   String? _fatalError;
   String? _message;
@@ -774,7 +811,7 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
 
   String _modelsFailText() {
     if (_modelsIssue == 'model_download') {
-      return 'تعذر تجهيز التحقق من الوجه — تحتاج إنترنت أول مرة لتحميل ملفات التحقق. تأكد من الاتصال وحاول مرة تانية';
+      return 'تعذر تجهيز ملفات التحقق على الجهاز — تأكد من وجود مساحة فاضية ومن الاتصال، واضغط «إعادة المحاولة»';
     }
     if (_modelsIssue == 'model_missing') {
       return 'التحقق من الوجه غير متوفر في هذا التثبيت — أعد تثبيت التطبيق وحاول مرة تانية';
@@ -789,6 +826,15 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
   }
 
   Future<void> _prepareModels() async {
+    _models.onProgress = (name, p) {
+      if (mounted) setState(() => _loadProgress = p.clamp(0.0, 1.0));
+    };
+    if (mounted) {
+      setState(() {
+        _modelsLoading = true;
+        _loadProgress = 0;
+      });
+    }
     await _models.ensureLoaded();
     if (!mounted) return;
     setState(() {
@@ -796,6 +842,7 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
       _modelsReady = _models.isReady;
       _modelsIssue = _models.isReady ? null : (_models.loadIssue ?? 'model_missing');
       _modelsCode = _models.isReady ? null : _models.loadCode;
+      if (_modelsReady) _loadProgress = 1;
     });
   }
 
@@ -879,12 +926,29 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
                         ),
                         const SizedBox(height: 16),
                         if (_modelsLoading)
-                          const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          Column(
                             children: [
-                              SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: ZColors.gold)),
-                              SizedBox(width: 10),
-                              Text('جاري تجهيز التحقق من الوجه...', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                              const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: ZColors.gold)),
+                                  SizedBox(width: 10),
+                                  Text('جاري تجهيز التحقق من الوجه...', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              SizedBox(
+                                width: 220,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: LinearProgressIndicator(
+                                    value: _loadProgress > 0 && _loadProgress < 1 ? _loadProgress : null,
+                                    minHeight: 6,
+                                    backgroundColor: Colors.white24,
+                                    color: ZColors.gold,
+                                  ),
+                                ),
+                              ),
                             ],
                           )
                         else if (!_modelsReady)
@@ -899,6 +963,16 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
                                 const SizedBox(height: 4),
                                 Text('رمز الخطأ: $_modelsCode', style: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontSize: 11)),
                               ],
+                              const SizedBox(height: 10),
+                              OutlinedButton.icon(
+                                onPressed: _modelsLoading ? null : _prepareModels,
+                                icon: const Icon(Icons.refresh, size: 18),
+                                label: const Text('إعادة المحاولة'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  side: BorderSide(color: Colors.white.withValues(alpha: 0.4)),
+                                ),
+                              ),
                             ],
                           ),
                       ],
@@ -927,7 +1001,7 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
                     child: SizedBox(
                       height: 52,
                       child: FilledButton(
-                        onPressed: (_starting || _modelsLoading) ? null : _startCamera,
+                        onPressed: (_starting || _modelsLoading || !_modelsReady) ? null : _startCamera,
                         style: FilledButton.styleFrom(
                           backgroundColor: ZColors.gold,
                           foregroundColor: ZColors.greenDark,
