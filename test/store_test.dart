@@ -15,7 +15,7 @@ void main() {
       idType: 'جواز سفر',
       idPhotoPath: '/tmp/x.jpg',
     );
-    expect(a.number.length, 16);
+    expect(a.number.length, 6);
     expect(a.status, 'pending');
     final pending = await store.login(identifier: a.number, password: '1234');
     expect(pending.status, 'pending');
@@ -35,6 +35,7 @@ void main() {
       idType: 'رقم وطني',
       idPhotoPath: '/tmp/y.jpg',
     );
+    expect(b.number.length, 6);
     b.status = 'approved';
     await store.loginAccount(a.number);
     final tx = await store.transferToZaida(toNumber: b.number, amount: 5000);
