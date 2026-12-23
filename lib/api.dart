@@ -68,4 +68,26 @@ class BankApi {
   static Future<Map<String, dynamic>> sync({required String account, required double balance}) {
     return _post('/api/zaida-sync', {'account': account, 'balance': balance});
   }
+
+  /// Owner name of a Zaida site wallet (8 digits starting 42).
+  static Future<Map<String, dynamic>> walletLookup(String walletNo) {
+    return _get('/api/zaida-wallet-lookup?walletNo=' + walletNo);
+  }
+
+  /// Sends SDG from the bank account to a Zaida site wallet (1 Z = 1000 SDG).
+  static Future<Map<String, dynamic>> walletDeposit({
+    required String account,
+    required String passwordHash,
+    required String walletNo,
+    required double sdg,
+    String ref = '',
+  }) {
+    return _post('/api/zaida-bank-wallet-deposit', {
+      'account': account,
+      'passwordHash': passwordHash,
+      'walletNo': walletNo,
+      'sdg': sdg,
+      'ref': ref,
+    }, timeoutSec: 35);
+  }
 }

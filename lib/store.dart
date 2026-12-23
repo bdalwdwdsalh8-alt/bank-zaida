@@ -81,6 +81,9 @@ String normalizePhone(String countryCode, String local) {
 }
 
 const List<String> kIdTypes = ['جواز سفر', 'رقم وطني', 'رخصة قيادة', 'رقم قومي'];
+
+/// رقم محفظة زايدة: 8 أرقام تبدأ بـ42
+bool isZaidaWalletNo(String no) => RegExp(r'^42\d{6}$').hasMatch(no);
 const List<String> kGenders = ['ذكر', 'أنثى'];
 
 double _d(dynamic v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
@@ -672,6 +675,38 @@ class AppStore extends ChangeNotifier {
     final now = DateTime.now().toIso8601String();
     final who = toName.isEmpty ? toNumber : toName;
     final out = Txn(id: _newId(), account: me.number, type: 'transfer_out', title: 'تحويل إلى ' + who, amount: -amount, date: now, reference: ref);
+    txns.insert(0, out);
+    await _save();
+    return out;
+  }
+
+  Future<Txn> transferToZaidaWallet({required String walletNo, required String walletName, required double amount, String note = ''}) async {
+    final me = _active();
+    final no = walletNo.replaceAll(RegExp(r'[^0-9]'), '');
+    if (!isZaidaWalletNo(no)) throw StoreException('رقم المحفظة لازم 8 أرقام يبدأ بـ42');
+    _checkAmount(me, amount);
+    final ref = _ref();
+    final res = await BankApi.walletDeposit(account: me.number, passwordHash: me.passwordHash, walletNo: no, sdg: amount, ref: ref);
+    if (res['ok'] != true) {
+      final e = (res['error'] ?? '').toString();
+      if (e == 'insufficient_balance') throw StoreException('الرصيد ما يكفي');
+      if (e == 'wallet_not_found' || e == 'not_found') throw StoreException('رقم المحفظة مش موجود');
+      if (e == 'invalid_wallet') throw StoreException('رقم المحفظة لازم 8 أرقام يبدأ بـ42');
+      if (e == 'amount_step') throw StoreException('المبلغ لازم يكون مضاعفات 10 ج.س (1 Z = 1000 ج.س)');
+      if (e == 'wrong_password' || e == 'unauthorized') throw StoreException('انتهت الجلسة — سجّل الدخول مرة ثانية');
+      if (e == 'account_not_active' || e == 'frozen') throw StoreException('الحساب موقوف — العمليات متوقفة حالياً');
+      if (e == 'too_many_requests') throw StoreException('محاولات كثيرة — جرب بعد شوي');
+      throw StoreException('ما قدرنا نكمل التحويل — جرب مرة ثانية');
+    }
+    final nb = res['balance'];
+    if (nb is num) {
+      me.balance = nb.toDouble();
+    } else {
+      me.balance -= amount;
+    }
+    final now = DateTime.now().toIso8601String();
+    final who = walletName.isEmpty ? 'محفظة زايدة' : walletName;
+    final out = Txn(id: _newId(), account: me.number, type: 'wallet_deposit', title: 'تحويل إلى محفظة زايدة — ' + who, amount: -amount, date: now, reference: ref);
     txns.insert(0, out);
     await _save();
     return out;

@@ -853,6 +853,7 @@ class _DirectPayTabState extends State<_DirectPayTab> {
   String? _found;
   String _foundName = '';
   String _foundBranch = '';
+  bool _foundWallet = false;
   String _err = '';
   String _from = '';
 
@@ -888,15 +889,39 @@ class _DirectPayTabState extends State<_DirectPayTab> {
 
   Future<void> _lookup() async {
     final acc = digitsOnly(_accCtrl.text);
-    if (acc.length != 6) {
-      setState(() => _err = 'رقم الحساب لازم 6 أرقام');
+    final wallet = isZaidaWalletNo(acc);
+    if (!wallet && acc.length != 6) {
+      setState(() => _err = 'رقم الحساب 6 أرقام أو رقم المحفظة 8 أرقام يبدأ بـ42');
       return;
     }
     setState(() {
       _err = '';
       _found = null;
+      _foundWallet = false;
     });
     _overlay('تحميل...');
+    if (wallet) {
+      final res = await BankApi.walletLookup(acc);
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true).pop();
+      if (res['ok'] == true) {
+        final nm = (res['name'] ?? '').toString();
+        setState(() {
+          _found = acc;
+          _foundWallet = true;
+          _foundName = nm.isEmpty ? 'محفظة زايدة' : nm;
+          _foundBranch = 'محفظة زايدة';
+          _err = '';
+        });
+      } else if (res['error'] == 'not_found' || res['error'] == 'wallet_not_found') {
+        setState(() => _err = 'رقم المحفظة مش موجود');
+      } else if (res['error'] == 'invalid_wallet') {
+        setState(() => _err = 'رقم المحفظة لازم 8 أرقام يبدأ بـ42');
+      } else {
+        setState(() => _err = 'ما قدرنا نتحقق من المحفظة — جرب مرة ثانية');
+      }
+      return;
+    }
     final res = await BankApi.status(acc);
     if (!mounted) return;
     Navigator.of(context, rootNavigator: true).pop();
@@ -904,6 +929,7 @@ class _DirectPayTabState extends State<_DirectPayTab> {
       final nm = (res['name'] ?? '').toString();
       setState(() {
         _found = acc;
+        _foundWallet = false;
         _foundName = nm.isEmpty ? 'حساب بنك زايدة' : nm;
         _foundBranch = zaidaBranchFor(acc);
         _err = '';
@@ -924,6 +950,7 @@ class _DirectPayTabState extends State<_DirectPayTab> {
       _found = null;
       _foundName = '';
       _foundBranch = '';
+      _foundWallet = false;
       _err = '';
     });
   }
@@ -952,9 +979,14 @@ class _DirectPayTabState extends State<_DirectPayTab> {
   Future<void> _confirm() async {
     final store = StoreScope.read(context);
     final acc = _found ?? digitsOnly(_accCtrl.text);
+    final wallet = _foundWallet || isZaidaWalletNo(acc);
     final amount = parseAmount(_amtCtrl.text);
     final notes = _noteCtrl.text.trim();
-    if (acc.length != 6) {
+    if (wallet && !isZaidaWalletNo(acc)) {
+      zSnack(context, 'رقم المحفظة لازم 8 أرقام يبدأ بـ42', error: true);
+      return;
+    }
+    if (!wallet && acc.length != 6) {
       zSnack(context, 'رقم الحساب لازم 6 أرقام', error: true);
       return;
     }
@@ -968,7 +1000,9 @@ class _DirectPayTabState extends State<_DirectPayTab> {
     String when = '';
     try {
       Txn tx;
-      if (store.accounts.containsKey(acc)) {
+      if (wallet) {
+        tx = await store.transferToZaidaWallet(walletNo: acc, walletName: _foundName, amount: amount, note: notes);
+      } else if (store.accounts.containsKey(acc)) {
         tx = await store.transferToZaida(toNumber: acc, amount: amount, note: notes);
       } else {
         tx = await store.transferToExternalZaida(toNumber: acc, toName: _foundName, amount: amount, note: notes);
@@ -978,15 +1012,18 @@ class _DirectPayTabState extends State<_DirectPayTab> {
       await Future<void>.delayed(const Duration(milliseconds: 700));
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pop();
-      final body = 'تم التحويل بنجاح
-المبلغ: ' + fmtMoney(amount) + ' ج.س
-إلى: ' + (_foundName.isEmpty ? acc : _foundName) + '
-رقم الحساب: ' + acc + '
-الفرع: ' + _foundBranch + (notes.isEmpty ? '' : '
-ملاحظات: ' + notes) + '
-التاريخ: ' + when + '
-المرجع: ' + ref;
-      _greenNotice(context, body);
+      final who = _foundName.isEmpty ? acc : _foundName;
+      final lines = <String>[
+        'تم التحويل بنجاح',
+        'المبلغ: ' + fmtMoney(amount) + ' ج.س',
+        'إلى: ' + who,
+        wallet ? 'رقم المحفظة: ' + acc : 'رقم الحساب: ' + acc,
+        wallet ? 'النوع: محفظة زايدة' : 'الفرع: ' + _foundBranch,
+        if (notes.isNotEmpty) 'ملاحظات: ' + notes,
+        'التاريخ: ' + when,
+        'المرجع: ' + ref,
+      ];
+      _greenNotice(context, lines.join('\n'));
       _cancel();
     } on StoreException catch (e) {
       if (mounted) {
@@ -1035,9 +1072,9 @@ class _DirectPayTabState extends State<_DirectPayTab> {
                   controller: _accCtrl,
                   textDirection: TextDirection.ltr,
                   keyboardType: TextInputType.number,
-                  maxLength: 6,
+                  maxLength: 8,
                   decoration: const InputDecoration(
-                    labelText: 'رقم الحساب (6 أرقام)',
+                    labelText: 'رقم الحساب (6) أو رقم المحفظة (8)',
                     counterText: '',
                     prefixIcon: Icon(Icons.qr_code_2, color: ZColors.green),
                   ),
@@ -1057,12 +1094,18 @@ class _DirectPayTabState extends State<_DirectPayTab> {
             ZPanel(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _row('رقم الحساب', acc),
-                  _row('الاسم', _foundName),
-                  _row('نوع الحساب', 'حساب توفير'),
-                  _row('الفرع', _foundBranch),
-                ],
+                children: _foundWallet
+                    ? [
+                        _row('رقم المحفظة', acc),
+                        _row('الاسم', _foundName),
+                        _row('النوع', 'محفظة زايدة'),
+                      ]
+                    : [
+                        _row('رقم الحساب', acc),
+                        _row('الاسم', _foundName),
+                        _row('نوع الحساب', 'حساب توفير'),
+                        _row('الفرع', _foundBranch),
+                      ],
               ),
             ),
             const SizedBox(height: 10),

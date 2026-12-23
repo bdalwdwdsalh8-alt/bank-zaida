@@ -95,4 +95,12 @@ void main() {
     store.sessionExpiresAt = DateTime.now().subtract(const Duration(minutes: 1)).toIso8601String();
     expect(store.sessionExpired, true);
   });
+
+  test('zaida wallet number format (8 digits starting 42)', () async {
+    expect(isZaidaWalletNo('42123456'), true);
+    expect(isZaidaWalletNo('42000001'), true);
+    expect(isZaidaWalletNo('4212345'), false);
+    expect(isZaidaWalletNo('52123456'), false);
+    expect(isZaidaWalletNo('421234567'), false);
+  });
 }
