@@ -1,78 +1,61 @@
 {
-  "health": {
-    "status": 200,
-    "text": "{\"ok\":true,\"service\":\"halagi-admin-bot\",\"version\":\"1.2.4\",\"botVersion\":\"1.2.4\",\"time\":\"2026-12-23T03:35:00.116Z\"}"
-  },
-  "adminPage": {
-    "status": 200,
-    "text": "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\"><head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>إدارة بنك زايدة</title>\n<style>\n:root{--g:#0b3d2e;--g2:#0f5c42;--gold:#d4af37;--bg:#f3f7f4;--red:#c62828;--grey:#6b7c74}\n*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:#10231c}\nheader{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;padding:16px 20px;display:flex;align-items:center;gap:10px}\nheader h1{font-size:19px;margin:0;flex:1}header small{color:"
-  },
+  "adminPage": 200,
   "register": {
-    "status": 400,
-    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
-  },
-  "statusAfterRegister": {
-    "status": 400,
-    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
-  },
-  "adminList": {
     "status": 500,
-    "text": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore LIST failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
+    "text": "{\"ok\":false,\"error\":\"store_read_failed\",\"detail\":\"Firestore GET failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
   },
-  "adminApprove": {
-    "status": 400,
-    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
+  "status1": {
+    "status": 500,
+    "text": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore GET failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
   },
-  "adminTopup": {
-    "status": 400,
-    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
+  "list": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore LIST failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}",
+  "approve": {
+    "status": 500,
+    "text": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore GET failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
   },
-  "adminFreeze": {
-    "status": 400,
-    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
+  "topup": {
+    "status": 500,
+    "text": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore GET failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
   },
-  "statusFrozen": {
-    "status": 400,
-    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
+  "freeze": {
+    "status": 500,
+    "text": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore GET failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
   },
-  "adminUnfreeze": {
-    "status": 400,
-    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
+  "unfreeze": {
+    "status": 500,
+    "text": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore GET failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
   },
-  "adminBan": {
-    "status": 400,
-    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
+  "ban": {
+    "status": 500,
+    "text": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore GET failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
   },
-  "adminUnban": {
-    "status": 400,
-    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
+  "unban": {
+    "status": 500,
+    "text": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore GET failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
   },
   "sync": {
-    "status": 400,
-    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
+    "status": 500,
+    "text": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore GET failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
   },
   "lookup": {
-    "status": 400,
-    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
+    "status": 500,
+    "text": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore GET failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
   },
   "deposit": {
-    "status": 400,
-    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
+    "status": 500,
+    "text": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore GET failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
   },
-  "withdrawTooMuch": {
-    "status": 400,
-    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
+  "wdTooMuch": {
+    "status": 500,
+    "text": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore GET failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
   },
   "withdraw": {
-    "status": 400,
-    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
+    "status": 500,
+    "text": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore GET failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
   },
   "statusFinal": {
-    "status": 400,
-    "text": "{\"ok\":false,\"error\":\"invalid_account\"}"
+    "status": 500,
+    "text": "{\"ok\":false,\"error\":\"store_error\",\"detail\":\"Firestore GET failed (403): {\\\"error\\\":{\\\"code\\\":403,\\\"message\\\":\\\"Missing or insufficient permissions.\\\",\\\"status\\\":\\\"PERMISSION_DENIED\\\"}}\"}"
   },
-  "badPin": {
-    "status": 401,
-    "text": "{\"ok\":false,\"error\":\"bad_pin\"}"
-  }
+  "badPin": 401
 }
