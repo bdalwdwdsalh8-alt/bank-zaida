@@ -114,18 +114,25 @@ class ZaidaSplash extends StatefulWidget {
 class _ZaidaSplashState extends State<ZaidaSplash> {
   static const _letters = ['z', 'a', 'i', 'd', 'a'];
   int _shown = 0;
+  bool _logo = false;
   Timer? _t;
 
   @override
   void initState() {
     super.initState();
-    _t = Timer.periodic(const Duration(milliseconds: 260), (t) {
+    Future<void>.delayed(const Duration(milliseconds: 200), () {
+      if (mounted) setState(() => _logo = true);
+    });
+    Future<void>.delayed(const Duration(milliseconds: 700), () {
       if (!mounted) return;
-      if (_shown >= _letters.length) {
-        t.cancel();
-        return;
-      }
-      setState(() => _shown++);
+      _t = Timer.periodic(const Duration(milliseconds: 230), (t) {
+        if (!mounted) return;
+        if (_shown >= _letters.length) {
+          t.cancel();
+          return;
+        }
+        setState(() => _shown++);
+      });
     });
   }
 
@@ -146,29 +153,55 @@ class _ZaidaSplashState extends State<ZaidaSplash> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  zLogo(size: 104),
-                  const SizedBox(height: 8),
-                  const Text('بنك زايدة', style: TextStyle(color: ZColors.greenDark, fontSize: 28, fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 6),
+                  AnimatedOpacity(
+                    opacity: _logo ? 1 : 0,
+                    duration: const Duration(milliseconds: 450),
+                    child: AnimatedScale(
+                      scale: _logo ? 1 : 0.88,
+                      duration: const Duration(milliseconds: 450),
+                      child: zLogo(size: 118),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
                   Row(
                     mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       for (var i = 0; i < _letters.length; i++)
                         AnimatedOpacity(
                           opacity: i < _shown ? 1 : 0,
-                          duration: const Duration(milliseconds: 200),
-                          child: Text(
-                            _letters[i],
-                            style: const TextStyle(color: ZColors.gold, fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 2),
+                          duration: const Duration(milliseconds: 140),
+                          child: AnimatedSlide(
+                            offset: i < _shown ? Offset.zero : const Offset(0, 0.25),
+                            duration: const Duration(milliseconds: 140),
+                            child: Text(
+                              _letters[i],
+                              style: TextStyle(
+                                color: i == _letters.length - 1 ? ZColors.gold : ZColors.greenDark,
+                                fontSize: 46,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.5,
+                                height: 1.05,
+                              ),
+                            ),
                           ),
                         ),
                     ],
                   ),
+                  const SizedBox(height: 10),
+                  const Text('بنك زايدة', style: TextStyle(color: ZColors.greenDark, fontSize: 22, fontWeight: FontWeight.w800)),
                 ],
               ),
             ),
-            const Positioned(bottom: 14, right: 16, child: Text('v1.0.3', style: TextStyle(color: ZColors.grey, fontSize: 11))),
-            const Positioned(bottom: 14, left: 0, right: 0, child: Center(child: Text('© 2026 بنك زايدة', style: TextStyle(color: ZColors.grey, fontSize: 11)))),
+            const Positioned(bottom: 14, right: 16, child: Text('v1.0.6', style: TextStyle(color: ZColors.grey, fontSize: 11))),
+            const Positioned(
+              bottom: 14,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Text('© 2026 بنك زايدة | بنك زايدة حساب', style: TextStyle(color: ZColors.grey, fontSize: 11)),
+              ),
+            ),
           ],
         ),
       ),
