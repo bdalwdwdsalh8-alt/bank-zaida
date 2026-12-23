@@ -1,0 +1,38 @@
+name: Fix 6-digit last4 + camera permission v2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Apply fixes
+        run: |
+          npm --version > /dev/null
+          node tools/fix_last4.mjs
+          node tools/add_camera_perm.mjs
+          grep -c 'last4: number.substring(2)' lib/store.dart || true
+          grep -c 'permission.CAMERA' android/app/src/main/AndroidManifest.xml || true
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "zaida-bot"
+          git config user.email "zaida-bot@users.noreply.github.com"
+          git checkout -B main
+          git checkout -- .github/workflows/ || true
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "fix: 6-digit card last4 (unit tests), camera permission in manifest, no trial welcome text"
+          git push origin HEAD:refs/heads/main
