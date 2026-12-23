@@ -716,7 +716,7 @@ class PayQrScreen extends StatelessWidget {
                 children: [
                   const Text('ادفع برمز متجر', style: TextStyle(fontWeight: FontWeight.w800, color: ZColors.greenDark)),
                   const SizedBox(height: 10),
-                  TextField(controller: TextEditingController(), enabled: false, decoration: const InputDecoration(labelText: 'قريباً — استخدم التحويلات حالياً'), visible: false),
+                  const Text('الدفع برمز المتجر قريباً — استخدم «تحويلات» حالياً.', style: TextStyle(color: ZColors.grey, fontSize: 12)),
                 ],
               ),
             ),

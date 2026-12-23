@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../main.dart';
 import '../ui.dart';
 
 /// Prompts for an amount and returns it, or null when cancelled.

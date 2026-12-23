@@ -614,25 +614,23 @@ class AppStore extends ChangeNotifier {
   }
 
   void _applyTopup(BankAccount acc, double total) {
-    if (total > acc.topupApplied) {
-      final delta = total - acc.topupApplied;
-      acc.topupApplied = total;
-      acc.balance += delta;
-      txns.insert(
-        0,
-        Txn(
-          id: _newId(),
-          account: acc.number,
-          type: 'topup',
-          title: 'شحن رصيد من الإدارة',
-          amount: delta,
-          date: DateTime.now().toIso8601String(),
-          reference: 'TOPUP',
-        ),
-      );
-    } else if (total < acc.topupApplied) {
-      acc.topupApplied = total;
-    }
+    final delta = total - acc.topupApplied;
+    if (delta.abs() < 0.005) return;
+    acc.topupApplied = total;
+    acc.balance += delta;
+    final pos = delta > 0;
+    txns.insert(
+      0,
+      Txn(
+        id: _newId(),
+        account: acc.number,
+        type: pos ? 'topup' : 'withdraw_to_zaida',
+        title: pos ? 'شحن رصيد من الإدارة' : 'سحب إلى زائدة',
+        amount: delta,
+        date: DateTime.now().toIso8601String(),
+        reference: pos ? 'TOPUP' : 'ZAIDA_OUT',
+      ),
+    );
   }
 
   Future<void> markBotSent(String number, bool wasSent) async {
