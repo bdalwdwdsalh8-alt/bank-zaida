@@ -1,0 +1,176 @@
+name: Build Release APK
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk-main
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Analyze, test & build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch Zaida site icon + generate launcher icons
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          curl -fsSL --retry 3 -o assets/icon.png https://zaida.bdalwdwdsalh8.workers.dev/icons/icon-192.png
+          file assets/icon.png
+          test "$(stat -c%s assets/icon.png)" -gt 5000
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p "android/app/src/main/res/mipmap-$d"; done
+          gen() {
+            if command -v convert >/dev/null 2>&1; then
+              convert assets/icon.png -resize "${2}x${2}!" "android/app/src/main/res/$1/ic_launcher.png"
+            elif command -v magick >/dev/null 2>&1; then
+              magick assets/icon.png -resize "${2}x${2}!" "android/app/src/main/res/$1/ic_launcher.png"
+            else
+              cp assets/icon.png "android/app/src/main/res/$1/ic_launcher.png"
+            fi
+          }
+          gen mipmap-mdpi 48
+          gen mipmap-hdpi 72
+          gen mipmap-xhdpi 96
+          gen mipmap-xxhdpi 144
+          gen mipmap-xxxhdpi 192
+          ls -l android/app/src/main/res/mipmap-*/ic_launcher.png
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.4'
+          channel: stable
+          cache: true
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Unit tests
+        run: flutter test
+
+      - name: Ensure Gradle wrapper jar
+        run: |
+          if [ ! -s android/gradle/wrapper/gradle-wrapper.jar ]; then
+            curl -fsSL -o android/gradle/wrapper/gradle-wrapper.jar \
+              https://raw.githubusercontent.com/gradle/gradle/v8.12.0/gradle/wrapper/gradle-wrapper.jar \
+            || (cd android && echo "sdk.dir=${ANDROID_HOME}" > local.properties && echo "flutter.sdk=$(dirname $(dirname $(which flutter)))" >> local.properties && gradle wrapper --gradle-version 8.12)
+          fi
+          chmod +x android/gradlew
+
+      - name: Configure signing keystore
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          KEYSTORE=android/app/bank-zaida-release.p12
+          if ! gh release download signing --pattern bank-zaida-release.p12 -D android/app --clobber 2>/dev/null; then
+            keytool -genkeypair -v -keystore "$KEYSTORE" -storetype PKCS12 -alias zaida -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass zaidaBank2026 -keypass zaidaBank2026 -dname "CN=Zaida Bank, O=Zaida, L=Khartoum, C=SD"
+            gh release view signing >/dev/null 2>&1 || gh release create signing --title "مفتاح توقيع بنك زايدة (لا تحذفه)" --notes "مفتاح توقيع تطبيق بنك زايدة. يُستخدم في كل بناء حتى تُقبل التحديثات فوق النسخة القديمة."
+            gh release upload signing "$KEYSTORE" --clobber
+          fi
+          {
+            echo "storePassword=zaidaBank2026"
+            echo "keyPassword=zaidaBank2026"
+            echo "keyAlias=zaida"
+            echo "storeFile=$PWD/$KEYSTORE"
+          } > android/key.properties
+          chmod 600 "$KEYSTORE" android/key.properties
+
+      - name: Read version from pubspec
+        id: ver
+        run: echo "version=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Build release APKs (split per ABI)
+        run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
+
+      - name: Verify APKs
+        run: |
+          set -euo pipefail
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          echo "build-tools: $BT"
+          EXPECTED_VERSION="${{ steps.ver.outputs.version }}"
+          count=0
+          for apk in build/app/outputs/flutter-apk/*.apk; do
+            count=$((count+1))
+            echo "=== $apk"
+            ls -l "$apk"
+            sha256sum "$apk"
+            "$BT/apksigner" verify --verbose --print-certs "$apk" | tee /tmp/apksigner.txt | head -12
+            grep -q 'Verifies' /tmp/apksigner.txt
+            "$BT/aapt" dump badging "$apk" > /tmp/badging.txt
+            grep -E "^(package:|application-label:|sdkVersion:|targetSdkVersion:|native-code:)" /tmp/badging.txt
+            grep -q "package: name='com.zaida.bankzaida'" /tmp/badging.txt
+            grep -q "versionName='$EXPECTED_VERSION'" /tmp/badging.txt
+            grep -q "sdkVersion:'24'" /tmp/badging.txt
+            grep -q "application-label:'زايدة'" /tmp/badging.txt
+          done
+          if [ "$count" -ne 2 ]; then
+            echo "ERROR: expected 2 APKs (arm64-v8a + armeabi-v7a) but built $count" >&2
+            ls -l build/app/outputs/flutter-apk/ || true
+            exit 1
+          fi
+          ls build/app/outputs/flutter-apk/ | grep -q 'app-arm64-v8a-release.apk'
+          ls build/app/outputs/flutter-apk/ | grep -q 'app-armeabi-v7a-release.apk'
+          echo "Verified $count APK(s): com.zaida.bankzaida $EXPECTED_VERSION label zaida minSdk 24 signed"
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bank-zaida-release-apk
+          path: build/app/outputs/flutter-apk/*.apk
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Publish release APKs to GitHub Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VER="$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f1)"
+          BUILD="$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f2)"
+          NOTES="تطبيق «بنك زايدة» (اسمه على الشاشة: زايدة) — v${VER} (build ${BUILD}) — نسخة تجريبية بالكامل: بيانات وهمية محفوظة على جهازك فقط، ولا يتصل بأي بنك حقيقي ولا يتم أي تحويل أو دفع فعلي.
+
+- تسجيل حساب جديد: كلمة المرور ثم تأكيدها، الاسم، رقم الموبايل مع رمز الدولة (افتراضي +249)، الإيميل، تاريخ الميلاد، الجنس، التحقق من الوجه (رمش، يمين، يسار، أعلى، أسفل + كشف انتحال)، وصورة مستند هوية (جواز / رقم وطني / رخصة قيادة / رقم قومي).
+- بعد التسجيل يعطيك التطبيق رقم حساب بنكي عشوائي (16 رقم) — احفظه، به تدخل مع كلمة المرور.
+- كل حساب جديد يحتاج موافقة المشرف عبر بوت حلاقي في تيليجرام: توصله صورة المستند وصورة التحقق مع بياناتك وزرّي موافقة / رفض — ما تقدر تدخل قبل الموافقة.
+- الدخول: رقم الحساب + كلمة المرور، أو «تسجيل الدخول بالوجه».
+- الجلسة تنتهي بعد 10 دقائق ويطلب تسجيل الدخول مرة ثانية.
+- الرئيسية: تحويلات، دفع فواتير، تفاصيل الحساب، سحب بدون بطاقة، بنك زايدة PAY (QR)، ودائع استثمارية، مستفيدون، المعاملات السابقة، البطاقات، طلبات، أمر دفع دائم، الضبط، التجارة الإلكترونية، خدمات العملات الأجنبية.
+
+التثبيت: app-arm64-v8a-release.apk للتلفونات الحديثة أو app-armeabi-v7a-release.apk للتلفونات 32-بت. أندرويد 7 فأحدث."
+          gh release view apk >/dev/null 2>&1 || gh release create apk --title "بنك زايدة — Zaida Bank (APK)" --notes "$NOTES"
+          gh release upload apk build/app/outputs/flutter-apk/*.apk --clobber
+          gh release edit apk --title "بنك زايدة — Zaida Bank (APK)" --notes "$NOTES"
+
+      - name: Remove signing material from runner
+        if: always()
+        run: rm -f "$GITHUB_WORKSPACE/android/app/bank-zaida-release.p12" "$GITHUB_WORKSPACE/android/key.properties"
