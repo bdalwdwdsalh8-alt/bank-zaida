@@ -1,0 +1,78 @@
+{
+  "health": {
+    "status": 200,
+    "text": "{\"ok\":true,\"service\":\"halagi-admin-bot\",\"version\":\"1.2.4\",\"botVersion\":\"1.2.4\",\"time\":\"2026-12-23T03:30:21.821Z\"}"
+  },
+  "adminPage": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "register": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "statusAfterRegister": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "adminList": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "adminApprove": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "adminTopup": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "adminFreeze": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "statusFrozen": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "adminUnfreeze": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "adminBan": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "adminUnban": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "sync": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "lookup": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "deposit": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "withdrawTooMuch": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "withdraw": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "statusFinal": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  },
+  "badPin": {
+    "status": 404,
+    "text": "{\"ok\":false,\"error\":\"not_found\"}"
+  }
+}
