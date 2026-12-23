@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../main.dart';
 import '../ui.dart';
+import 'bankak.dart';
 import 'features.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -187,8 +188,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisSpacing: 10,
                 children: [
                   ZTileButton(icon: Icons.swap_horiz, label: 'تحويلات', onTap: () => _open(const TransfersScreen())),
-                  ZTileButton(icon: Icons.receipt_long, label: 'دفع فواتير', onTap: () => _open(const BillsScreen())),
-                  ZTileButton(icon: Icons.account_balance_wallet_outlined, label: 'تفاصيل الحساب', onTap: () => _open(const AccountDetailsScreen())),
+                  ZTileButton(icon: Icons.receipt_long, label: 'دفع فواتير', onTap: () => _open(const ZaidaBillsScreen())),
+                  ZTileButton(icon: Icons.account_balance_wallet_outlined, label: 'تفاصيل الحساب', onTap: () => _open(const ZaidaAccountDetailsScreen())),
                   ZTileButton(icon: Icons.local_atm, label: 'سحب بدون بطاقة', onTap: () => _open(const CardlessWithdrawScreen())),
                   ZTileButton(icon: Icons.qr_code_2, label: 'بنك زايدة PAY', onTap: () => _open(const PayQrScreen())),
                   ZTileButton(icon: Icons.savings_outlined, label: 'طلب الودائع الاستثمارية', onTap: () => _open(const DepositsScreen())),
