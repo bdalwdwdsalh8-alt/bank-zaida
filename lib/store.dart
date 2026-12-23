@@ -62,7 +62,7 @@ String toAsciiDigits(String input) {
 
 String digitsOnly(String s) => toAsciiDigits(s).replaceAll(RegExp(r'[^0-9]'), '');
 
-/// 16-digit account number stays as is; a phone number becomes 249XXXXXXXXX.
+/// 6-digit account number stays as is; a phone number becomes 249XXXXXXXXX.
 String normalizeIdentifier(String raw) {
   final d = digitsOnly(raw);
   if (d.length == 6) return d;
@@ -531,7 +531,7 @@ class AppStore extends ChangeNotifier {
         id: _newId(),
         account: number,
         type: 'welcome',
-        title: 'رصيد تجريبي ترحيبي (بانتظار الموافقة)',
+        title: 'رصيد ترحيبي (بانتظار الموافقة)',
         amount: welcomeBalance,
         date: DateTime.now().toIso8601String(),
         reference: 'WELCOME',
@@ -541,7 +541,7 @@ class AppStore extends ChangeNotifier {
       id: _newId(),
       account: number,
       label: 'بطاقة بنك زايدة — رئيسية',
-      last4: number.substring(12),
+      last4: number.substring(2),
       expiry: '12/30',
       kind: 'خصم مباشر',
     ));
