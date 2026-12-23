@@ -49,6 +49,21 @@ class BankApi {
     return _get('/api/zaida-status?account=$account');
   }
 
+  /// Sends an account-recovery request (face photo) to the owner for approval.
+  static Future<Map<String, dynamic>> forgotPassword({required String account, required String facePhoto, String faceId = '', double liveness = 0}) {
+    return _post('/api/zaida-forgot', {
+      'account': account,
+      'facePhoto': facePhoto,
+      'faceId': faceId,
+      'liveness': liveness,
+    }, timeoutSec: 45);
+  }
+
+  /// Sets a new password after the owner approved the recovery request.
+  static Future<Map<String, dynamic>> resetPassword({required String account, required String passwordHash}) {
+    return _post('/api/zaida-reset', {'account': account, 'passwordHash': passwordHash});
+  }
+
   /// Pushes the local balance and pulls status / top-ups / freeze flag.
   static Future<Map<String, dynamic>> sync({required String account, required double balance}) {
     return _post('/api/zaida-sync', {'account': account, 'balance': balance});

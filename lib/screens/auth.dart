@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../api.dart';
 import '../face_verify.dart';
 import '../main.dart';
 import '../store.dart';
@@ -93,36 +94,6 @@ class _LoginScreenState extends State<LoginScreen> {
       default:
         if (mounted) zSnack(context, 'حالة الحساب غير معروفة', error: true);
     }
-  }
-
-  Future<void> _faceLogin() async {
-    final store = StoreScope.read(context);
-    final hasAny = await FaceStore.hasAny();
-    if (!mounted) return;
-    if (!hasAny) {
-      zSnack(context, 'ما في حساب مفعّل بالوجه على هذا الجهاز — سجّل حساب جديد أو فعّل الوجه من الضبط', error: true);
-      return;
-    }
-    final res = await Navigator.of(context).push<FaceVerificationResult>(
-      MaterialPageRoute(builder: (_) => const FaceVerificationScreen()),
-    );
-    if (res == null || !mounted) return;
-    final number = await FaceStore.matchAccount(res.template);
-    if (!mounted) return;
-    if (number == null) {
-      zSnack(context, 'الوجه ما يطابق أي حساب مسجّل على هذا الجهاز', error: true);
-      return;
-    }
-    final acc = store.accounts[number];
-    if (acc == null) {
-      zSnack(context, 'الحساب غير موجود على هذا الجهاز', error: true);
-      return;
-    }
-    setState(() => _busy = true);
-    await store.syncAccount(number);
-    if (!mounted) return;
-    setState(() => _busy = false);
-    await _routeByStatus(acc);
   }
 
   Future<void> _shareDialog() async {
@@ -231,7 +202,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         textDirection: TextDirection.ltr,
                         keyboardType: TextInputType.text,
                         decoration: const InputDecoration(
-                          labelText: 'أدخل رقم المعرف (رقم الحساب أو 249-رقم الموبايل)',
+                          labelText: 'أدخل رقم الحساب (6 أرقام) أو رقم الموبايل',
                           prefixIcon: Icon(Icons.person_outline, color: ZColors.green),
                         ),
                       ),
@@ -256,19 +227,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: _busy
                               ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                               : const Text('تسجيل الدخول'),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed: _busy ? null : _faceLogin,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: BorderSide(color: Colors.white.withValues(alpha: 0.5)),
-                          ),
-                          icon: const Icon(Icons.face_retouching_natural),
-                          label: const Text('تسجيل الدخول بالوجه'),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -880,30 +838,97 @@ class ResetPasswordScreen extends StatefulWidget {
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final _accCtrl = TextEditingController();
-  final _phoneCtrl = TextEditingController();
   final _pwCtrl = TextEditingController();
+  final _pw2Ctrl = TextEditingController();
   bool _busy = false;
+  String _stage = 'account';
+  String _msg = '';
 
   @override
   void dispose() {
     _accCtrl.dispose();
-    _phoneCtrl.dispose();
     _pwCtrl.dispose();
+    _pw2Ctrl.dispose();
     super.dispose();
   }
 
-  Future<void> _reset() async {
-    final store = StoreScope.read(context);
-    setState(() => _busy = true);
+  String get _account => digitsOnly(_accCtrl.text);
+
+  Future<void> _startFace() async {
+    if (_account.length != 6) {
+      zSnack(context, 'رقم الحساب لازم 6 أرقام', error: true);
+      return;
+    }
+    final res = await Navigator.of(context).push<FaceVerificationResult>(
+      MaterialPageRoute(builder: (_) => const FaceVerificationScreen()),
+    );
+    if (res == null || !mounted) return;
+    final photo = res.photo;
+    if (photo == null || photo.isEmpty) {
+      zSnack(context, 'ما قدرنا ناخذ الصورة — حاول مرة ثانية', error: true);
+      return;
+    }
+    setState(() { _busy = true; _msg = ''; });
     try {
-      await store.resetPassword(
-        accountNumber: digitsOnly(_accCtrl.text),
-        phone: normalizePhone('249', _phoneCtrl.text),
-        newPassword: _pwCtrl.text,
-      );
+      final store = StoreScope.read(context);
+      final r = await store.requestPasswordReset(accountNumber: _account, facePhoto: photo, faceId: res.faceId, liveness: res.liveness);
       if (!mounted) return;
-      zSnack(context, 'تم تغيير كلمة المرور — سجّل الدخول الآن');
-      Navigator.of(context).pop();
+      if (r['ok'] == true) {
+        setState(() { _stage = 'wait'; _msg = 'تم إرسال طلبك — الصورة وصلت للإدارة. أول ما يوافقوا تقدر تحدد كلمة مرور جديدة.'; });
+      } else if (r['error'] == 'not_found') {
+        zSnack(context, 'رقم الحساب غير موجود', error: true);
+      } else if (r['error'] == 'too_many_requests') {
+        zSnack(context, 'محاولات كثيرة — انتظر ساعة وحاول مرة ثانية', error: true);
+      } else {
+        zSnack(context, 'ما قدرنا نرسل الطلب — تأكد من الإنترنت وحاول مرة ثانية', error: true);
+      }
+    } on StoreException catch (e) {
+      if (mounted) zSnack(context, e.message, error: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _checkApproval() async {
+    setState(() { _busy = true; _msg = ''; });
+    try {
+      final r = await BankApi.status(_account);
+      if (!mounted) return;
+      final st = r['resetStatus'];
+      if (r['ok'] != true) {
+        setState(() => _msg = 'ما قدرنا نتأكد من الحالة — تأكد من الإنترنت.');
+      } else if (st == 'approved') {
+        setState(() { _stage = 'newpass'; _msg = 'الإدارة وافقت — اكتب كلمة المرور الجديدة.'; });
+      } else if (st == 'rejected') {
+        setState(() => _msg = 'الإدارة رفضت الطلب — كلّم الإدارة.');
+      } else if (st == 'done') {
+        setState(() => _msg = 'كلمة المرور انحددت من قبل — سجّل الدخول.');
+      } else {
+        setState(() => _msg = 'الطلب لسا ناطر موافقة الإدارة — جرّب بعد شوي.');
+      }
+    } on StoreException catch (e) {
+      if (mounted) setState(() => _msg = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _savePassword() async {
+    final pw = _pwCtrl.text;
+    if (pw.length < 4) {
+      zSnack(context, 'كلمة المرور الجديدة لازم 4 خانات على الأقل', error: true);
+      return;
+    }
+    if (pw != _pw2Ctrl.text) {
+      zSnack(context, 'كلمتان المرور ما متطابقتين', error: true);
+      return;
+    }
+    setState(() { _busy = true; _msg = ''; });
+    try {
+      final store = StoreScope.read(context);
+      await store.applyNewPassword(accountNumber: _account, newPassword: pw);
+      if (!mounted) return;
+      setState(() { _stage = 'done'; _msg = 'تم — كلمة المرور الجديدة فعّالة. سجّل الدخول الآن.'; });
     } on StoreException catch (e) {
       if (mounted) zSnack(context, e.message, error: true);
     } finally {
@@ -921,29 +946,64 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('استرجاع كلمة المرور — تحقق من رقم الحساب ورقم الموبايل المسجّل', style: TextStyle(color: ZColors.grey, fontSize: 13)),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _accCtrl,
-                textDirection: TextDirection.ltr,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'رقم الحساب (16 رقم)'),
+              ZPanel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text('استعادة الحساب', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: ZColors.greenDark)),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'اكتب رقم حسابك، اعمل تحقق من الوجه، وبنوصل طلبك للإدارة مع صورتك. بعد موافقتهم تحدد كلمة مرور جديدة.',
+                      style: TextStyle(fontSize: 13, height: 1.6, color: ZColors.grey),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: _accCtrl,
+                      textDirection: TextDirection.ltr,
+                      keyboardType: TextInputType.number,
+                      enabled: _stage == 'account',
+                      maxLength: 6,
+                      decoration: const InputDecoration(labelText: 'رقم الحساب (6 أرقام)', counterText: ''),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
-              TextField(
-                controller: _phoneCtrl,
-                textDirection: TextDirection.ltr,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'رقم الموبايل المسجّل'),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _pwCtrl,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: 'كلمة المرور الجديدة'),
-              ),
-              const SizedBox(height: 16),
-              FilledButton(onPressed: _busy ? null : _reset, child: const Text('تعيين كلمة المرور')),
+              if (_stage == 'account') ...[
+                FilledButton.icon(
+                  onPressed: _busy ? null : _startFace,
+                  icon: const Icon(Icons.face_retouching_natural),
+                  label: const Text('تحقق من الوجه وأرسل الطلب'),
+                ),
+              ],
+              if (_stage == 'wait' || _stage == 'newpass') ...[
+                const SizedBox(height: 8),
+                FilledButton.icon(
+                  onPressed: _busy ? null : _checkApproval,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('تحقق من الموافقة'),
+                ),
+              ],
+              if (_stage == 'newpass') ...[
+                const SizedBox(height: 14),
+                TextField(controller: _pwCtrl, obscureText: true, decoration: const InputDecoration(labelText: 'كلمة المرور الجديدة')),
+                const SizedBox(height: 10),
+                TextField(controller: _pw2Ctrl, obscureText: true, decoration: const InputDecoration(labelText: 'تأكيد كلمة المرور')),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: _busy ? null : _savePassword, child: const Text('تعيين كلمة المرور')),
+              ],
+              if (_msg.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: ZColors.greenSoft, borderRadius: BorderRadius.circular(12)),
+                  child: Text(_msg, style: const TextStyle(fontSize: 13, height: 1.6, color: ZColors.greenDark, fontWeight: FontWeight.w700)),
+                ),
+              ],
+              if (_stage == 'done') ...[
+                const SizedBox(height: 12),
+                FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('رجوع لتسجيل الدخول')),
+              ],
             ],
           ),
         ),
@@ -958,9 +1018,9 @@ class HelpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const items = [
-      ['كيف أسجّل حساب جديد؟', 'من شاشة الدخول اضغط «تسجيل جديد؟»، اكتب كلمة المرور وتأكيدها ثم بياناتك، ارفع صورة المستند، وبعدها التحقق من الوجه. يعطيك التطبيق رقم حساب (16 رقم) — احفظه.'],
+      ['كيف أسجّل حساب جديد؟', 'من شاشة الدخول اضغط «تسجيل جديد؟»، اكتب كلمة المرور وتأكيدها ثم بياناتك، ارفع صورة المستند، وبعدها التحقق من الوجه. يعطيك التطبيق رقم حساب (6 أرقام) — احفظه.'],
       ['متى أقدر أدخل حسابي؟', 'بعد ما يوافق المشرف على فتح الحساب من البوت. من شاشة «حالة الحساب» تقدر تحدّث الحالة.'],
-      ['كيف أدخل؟', 'برقم الحساب (16 رقم) وكلمة المرور، أو بزر «تسجيل الدخول بالوجه».'],
+      ['كيف أدخل؟', 'برقم الحساب (6 أرقام) وكلمة المرور، أو بزر «تسجيل الدخول بالوجه».'],
       ['ليش تنتهي الجلسة؟', 'لأمانك: الجلسة تنتهي بعد 10 دقائق وتحتاج تسجّل الدخول مرة ثانية، وأيضاً لما تسكّر التطبيق.'],
       ['هل هذا بنك حقيقي؟', 'بنك زايدة خدمة مالية رقمية من زايدة. حسابك بيحتاج موافقة المشرف قبل الاستخدام، وبياناتك وأرصدتك محفوظة في حسابك.'],
     ];

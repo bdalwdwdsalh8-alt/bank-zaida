@@ -1,0 +1,14 @@
+api: recovery methods :: ok
+store: 6-digit identifier :: ok
+store: 6-digit generation :: ok
+store: recovery methods :: ok
+auth: drop _faceLogin :: ok
+auth: drop face-login button :: ok
+auth: login label :: ok
+auth: new reset screen :: ok
+auth: 16-digit texts replaced: 2
+main: splash flag :: ok
+main: splash timer :: ok
+main: splash route :: ok
+main: splash widget
+pubspec: version 1.0.3+4 :: ok

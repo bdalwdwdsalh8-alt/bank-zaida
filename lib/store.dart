@@ -65,7 +65,7 @@ String digitsOnly(String s) => toAsciiDigits(s).replaceAll(RegExp(r'[^0-9]'), ''
 /// 16-digit account number stays as is; a phone number becomes 249XXXXXXXXX.
 String normalizeIdentifier(String raw) {
   final d = digitsOnly(raw);
-  if (d.length == 16) return d;
+  if (d.length == 6) return d;
   var p = d;
   if (p.startsWith('00')) p = p.substring(2);
   if (p.startsWith('0')) p = '249${p.substring(1)}';
@@ -499,8 +499,9 @@ class AppStore extends ChangeNotifier {
     final rnd = Random.secure();
     String number;
     do {
-      final sb = StringBuffer('2491');
-      for (var i = 0; i < 12; i++) {
+      final sb = StringBuffer();
+      sb.write(1 + rnd.nextInt(9));
+      for (var i = 0; i < 5; i++) {
         sb.write(rnd.nextInt(10));
       }
       number = sb.toString();
@@ -857,6 +858,32 @@ class AppStore extends ChangeNotifier {
     if (newPassword.length < 4) throw StoreException('كلمة المرور الجديدة لازم 4 خانات على الأقل');
     acc.passwordHash = hashPassword(newPassword);
     await _save();
+  }
+
+  /// Recovery: send face photo + account to the owner through the bot.
+  Future<Map<String, dynamic>> requestPasswordReset({required String accountNumber, required String facePhoto, String faceId = '', double liveness = 0}) {
+    return BankApi.forgotPassword(account: accountNumber, facePhoto: facePhoto, faceId: faceId, liveness: liveness);
+  }
+
+  /// Recovery: set the new password once the owner approved (server enforces it).
+  Future<void> applyNewPassword({required String accountNumber, required String newPassword}) async {
+    if (newPassword.length < 4) throw StoreException('كلمة المرور الجديدة لازم 4 خانات على الأقل');
+    final hash = hashPassword(newPassword);
+    final res = await BankApi.resetPassword(account: accountNumber, passwordHash: hash);
+    if (res['ok'] != true) {
+      final e = res['error'];
+      if (e == 'pending_approval') throw StoreException('الطلب لسا ناطر موافقة الإدارة');
+      if (e == 'rejected') throw StoreException('الإدارة رفضت طلب الاستعادة');
+      if (e == 'already_done') throw StoreException('تم تعيين كلمة المرور — سجّل الدخول');
+      if (e == 'approval_expired') throw StoreException('مضى وقت الموافقة — اطلب الاستعادة من جديد');
+      if (e == 'not_found') throw StoreException('رقم الحساب غير موجود');
+      throw StoreException('ما قدرنا نحدد كلمة المرور — حاول مرة ثانية');
+    }
+    final acc = accounts[accountNumber];
+    if (acc != null) {
+      acc.passwordHash = hash;
+      await _save();
+    }
   }
 
   Future<void> markFaceEnrolled(String number, {String faceId = '', double liveness = 0, String facePhotoPath = ''}) async {
