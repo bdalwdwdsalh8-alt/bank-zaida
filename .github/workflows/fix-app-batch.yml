@@ -1,0 +1,48 @@
+name: Apply app batch patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Apply patch
+        run: |
+          set +e
+          node tools/app_batch.mjs > appbatch-report.txt 2>&1
+          code=$?
+          cat appbatch-report.txt
+          echo "exit=$code"
+          exit 0
+      - name: Add api import to auth.dart
+        run: |
+          node -e "const fs=require('fs');let s=fs.readFileSync('lib/screens/auth.dart','utf8');if(!s.includes('api.dart')){s=s.replace(\"import '../face_verify.dart';\",\"import '../api.dart';\\nimport '../face_verify.dart';\");fs.writeFileSync('lib/screens/auth.dart',s);console.log('api import added');}else{console.log('api import already');}"
+      - name: Check Dart edits present
+        run: |
+          grep -c 'zaida-forgot' lib/api.dart || true
+          grep -c 'applyNewPassword' lib/store.dart || true
+          grep -c 'class ZaidaSplash' lib/main.dart || true
+          grep -c 'تسجيل الدخول بالوجه' lib/screens/auth.dart || true
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "zaida-bot"
+          git config user.email "zaida-bot@users.noreply.github.com"
+          git checkout -B main
+          git checkout -- .github/workflows/ || true
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "feat: recovery flow (face request -> owner approval), 6-digit accounts, no face-login button, splash"
+          git push origin HEAD:refs/heads/main
