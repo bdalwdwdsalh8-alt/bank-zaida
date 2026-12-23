@@ -1,7 +1,7 @@
 name: bank_zaida
 description: "بنك زايدة — Zaida Bank"
 publish_to: 'none'
-version: 1.0.6+8
+version: 1.0.7+9
 
 environment:
   sdk: '>=3.3.0 <4.0.0'

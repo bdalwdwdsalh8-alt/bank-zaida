@@ -47,6 +47,10 @@ android {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
                 storeType = "PKCS12"
+                // Sign with v1 (JAR) + v2 + v3 so older/OEM devices (e.g. Redmi/HyperOS) accept the APK.
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
