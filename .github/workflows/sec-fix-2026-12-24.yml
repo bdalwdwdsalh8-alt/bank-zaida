@@ -1,0 +1,40 @@
+name: Security fixes 2026-12-24 (bank-zaida app)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Probe live bank worker (safe)
+        run: node tools/sec_probe.mjs > sec-probe-result.txt 2>&1 || true
+      - name: Show probe
+        run: cat sec-probe-result.txt
+      - name: Apply app security patch
+        run: |
+          node tools/sec_patch_2026_12_24.mjs
+          grep -c 'passwordHash: acc.passwordHash' lib/store.dart
+          grep -c 'allowBackup' android/app/src/main/AndroidManifest.xml
+          grep -n '^version' pubspec.yaml
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "zaida-bot"
+          git config user.email "zaida-bot@users.noreply.github.com"
+          git checkout -B main
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "security(app): sync/status require password, server-authoritative balance, daily-limit errors, no backup/cleartext (v1.0.9+11)"
+          git push origin HEAD:refs/heads/main
