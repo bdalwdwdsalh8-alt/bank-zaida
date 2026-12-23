@@ -42,6 +42,26 @@ jobs:
       - name: Flutter version
         run: flutter --version
 
+      - name: Bundle face models into assets (no first-run download)
+        run: |
+          set -euo pipefail
+          mkdir -p assets/models
+          fetch() {
+            url="$1"; out="$2"; want="$3"
+            for i in 1 2 3 4 5; do
+              if curl -fsSL --retry 3 --retry-delay 4 -o "$out" "$url" && [ "$(stat -c%s "$out")" = "$want" ]; then
+                return 0
+              fi
+              sleep 4
+            done
+            echo "model download failed: $url" >&2
+            return 1
+          }
+          fetch "https://raw.githubusercontent.com/shubham0204/FaceRecognition_With_FaceNet_Android/master/app/src/main/assets/facenet_512.tflite" assets/models/face_net.tflite 24394880
+          fetch "https://raw.githubusercontent.com/shubham0204/OnDevice-Face-Recognition-Android/main/app/src/main/assets/spoof_model_scale_2_7.tflite" assets/models/anti_spoof.tflite 5979004
+          sha256sum assets/models/*.tflite
+          ls -l assets/models
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -161,7 +181,7 @@ jobs:
           set -euo pipefail
           VER="$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f1)"
           BUILD="$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d'+' -f2)"
-          NOTES=$(printf 'تطبيق «بنك زايدة» (اسمه على الشاشة: زايدة) — v%s (%s) — نسخة تجريبية بالكامل: بيانات وهمية محفوظة على جهازك، ولا تتصل بأي بنك حقيقي ولا تنفذ أي تحويل مالي فعلي.\n\n- تسجيل حساب جديد: كلمة المرور، الاسم، رقم الموبايل مع رمز الدولة (+249)، الإيميل، تاريخ الميلاد، الجنس، التحقق من الوجه، مستند الهوية (جواز / رقم وطني / رخصة قيادة / رقم قومي).\n- بعد التسجيل يعطيك التطبيق رقم حساب بنكي عشوائي (16 رقم) — احفظه، به تدخل مع كلمة المرور.\n- كل حساب جديد يحتاج موافقة المشرف عبر البوت قبل فتح الحساب.\n- الرئيسية: تحويلات، دفع فواتير، تفاصيل الحساب، سحب بدون بطاقة، بنك زايدة PAY (QR)، ودائع استثمارية، مستفيدون، معاملات، بطاقات، طلبات، أمر دفع دائم، الضبط، التجارة الإلكترونية، عملات أجنبية.\n- الجلسة تنتهي بعد 10 دقائق ويسأل عن تسجيل الدخول مرة ثانية.\n\nالتثبيت: app-arm64-v8a-release.apk للهواتف الحديثة أو app-armeabi-v7a-release.apk للهواتف 32-بت.\n' "$VER" "$BUILD")
+          NOTES=$(printf 'تطبيق «بنك زايدة» (اسمه على الشاشة: زايدة) — v%s (%s) — حسابك بيحتاج موافقة المشرف قبل فتحه، وكل بياناتك وأرصدتك محفوظة في حسابك.\n\n- تسجيل حساب جديد: كلمة المرور، الاسم، رقم الموبايل مع رمز الدولة (+249)، الإيميل، تاريخ الميلاد، الجنس، التحقق من الوجه، مستند الهوية (جواز / رقم وطني / رخصة قيادة / رقم قومي).\n- بعد التسجيل يعطيك التطبيق رقم حساب بنكي عشوائي (16 رقم) — احفظه، به تدخل مع كلمة المرور.\n- كل حساب جديد يحتاج موافقة المشرف عبر البوت قبل فتح الحساب.\n- الرئيسية: تحويلات، دفع فواتير، تفاصيل الحساب، سحب بدون بطاقة، بنك زايدة PAY (QR)، ودائع استثمارية، مستفيدون، معاملات، بطاقات، طلبات، أمر دفع دائم، الضبط، التجارة الإلكترونية، عملات أجنبية.\n- الجلسة تنتهي بعد 10 دقائق ويسأل عن تسجيل الدخول مرة ثانية.\n\nالجديد في هذه النسخة: ملفات التحقق من الوجه صارت داخل التطبيق (ما تحتاج إنترنت أول مرة)، وإصلاح خطأ كان يمنع إكمال التحقق.\n\nالتثبيت: app-arm64-v8a-release.apk للهواتف الحديثة أو app-armeabi-v7a-release.apk للهواتف 32-بت.\n' "$VER" "$BUILD")
           gh release view apk >/dev/null 2>&1 || gh release create apk --title "بنك زايدة — Zaida Bank (APK)" --notes "$NOTES"
           gh release upload apk build/app/outputs/flutter-apk/*.apk --clobber
           gh release edit apk --title "بنك زايدة — Zaida Bank (APK)" --notes "$NOTES"
