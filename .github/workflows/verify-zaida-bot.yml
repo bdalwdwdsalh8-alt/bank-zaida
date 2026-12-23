@@ -1,0 +1,29 @@
+name: Verify Zaida Bank bot endpoints
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Call endpoints
+        run: node tools/verify_bot.mjs > verify-result.txt 2>&1 || true
+      - name: Show result
+        run: head -c 6000 verify-result.txt
+      - name: Commit result
+        run: |
+          set -euo pipefail
+          git config user.name "zaida-bot"
+          git config user.email "zaida-bot@users.noreply.github.com"
+          git add verify-result.txt
+          git commit -m "chore: bot endpoint verification result" || echo "nothing to commit"
+          git push
