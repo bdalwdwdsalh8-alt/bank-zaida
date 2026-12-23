@@ -1,7 +1,7 @@
 {
   "health": {
     "status": 200,
-    "text": "{\"ok\":true,\"service\":\"halagi-admin-bot\",\"version\":\"1.2.4\",\"botVersion\":\"1.2.4\",\"time\":\"2026-12-23T03:30:21.821Z\"}"
+    "text": "{\"ok\":true,\"service\":\"halagi-admin-bot\",\"version\":\"1.2.4\",\"botVersion\":\"1.2.4\",\"time\":\"2026-12-23T03:31:20.679Z\"}"
   },
   "adminPage": {
     "status": 404,
