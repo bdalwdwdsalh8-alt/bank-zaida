@@ -8,7 +8,7 @@ Future<double?> askAmountDialog(BuildContext context, {String title = 'المب�
   final result = await showDialog<double>(
     context: context,
     builder: (c) => AlertDialog(
-      title: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+      title: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
       content: TextField(
         controller: ctrl,
         autofocus: true,
@@ -30,7 +30,7 @@ Future<bool> confirmSheet(BuildContext context, String title, List<MapEntry<Stri
   final r = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
-      title: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+      title: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -39,14 +39,14 @@ Future<bool> confirmSheet(BuildContext context, String title, List<MapEntry<Stri
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(
                 children: [
-                  Text(e.key, style: const TextStyle(color: ZColors.grey, fontSize: 13)),
+                  Text(e.key, style: const TextStyle(color: ZColors.grey, fontSize: 14.5)),
                   const Spacer(),
-                  Flexible(child: Text(e.value, textAlign: TextAlign.left, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13))),
+                  Flexible(child: Text(e.value, textAlign: TextAlign.left, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5))),
                 ],
               ),
             ),
           const SizedBox(height: 6),
-          const Text('بنك زايدة — لا عملية حقيقية', style: TextStyle(color: ZColors.grey, fontSize: 11)),
+          const Text('بنك زايدة — لا عملية حقيقية', style: TextStyle(color: ZColors.grey, fontSize: 12.5)),
         ],
       ),
       actions: [
@@ -64,7 +64,7 @@ Future<String?> textPromptDialog(BuildContext context, {required String title, r
   final result = await showDialog<String>(
     context: context,
     builder: (c) => AlertDialog(
-      title: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+      title: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
       content: TextField(
         controller: ctrl,
         autofocus: true,

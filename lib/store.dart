@@ -88,6 +88,23 @@ const List<String> kGenders = ['ذكر', 'أنثى'];
 
 double _d(dynamic v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
 
+/// Luhn checksum (used to generate a valid-looking VISA card number).
+bool luhnValid(String number) {
+  if (!RegExp(r'^\d+$').hasMatch(number)) return false;
+  var sum = 0;
+  var doubleIt = false;
+  for (var i = number.length - 1; i >= 0; i--) {
+    var d = int.parse(number[i]);
+    if (doubleIt) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    sum += d;
+    doubleIt = !doubleIt;
+  }
+  return sum % 10 == 0;
+}
+
 class BankAccount {
   BankAccount({
     required this.number,
@@ -238,22 +255,59 @@ class Beneficiary {
 }
 
 class CardItem {
-  CardItem({required this.id, required this.account, required this.label, required this.last4, required this.expiry, required this.kind, this.frozen = false});
+  CardItem({
+    required this.id,
+    required this.account,
+    required this.label,
+    required this.number,
+    required this.expiry,
+    required this.cvv,
+    required this.holder,
+    this.kind = 'VISA',
+    this.frozen = false,
+  });
+
   final String id;
   final String account;
   final String label;
-  final String last4;
-  final String expiry;
+
+  /// 16-digit VISA-style card number (starts with 4, Luhn valid).
+  final String number;
+  final String expiry; // MM/YY
+  final String cvv; // 3 digits
+  final String holder; // account holder name
   final String kind;
   bool frozen;
-  Map<String, dynamic> toJson() => {'id': id, 'account': account, 'label': label, 'last4': last4, 'expiry': expiry, 'kind': kind, 'frozen': frozen};
+
+  String get last4 => number.length >= 4 ? number.substring(number.length - 4) : number;
+
+  String get formattedNumber {
+    if (number.length != 16) return number;
+    return '${number.substring(0, 4)} ${number.substring(4, 8)} ${number.substring(8, 12)} ${number.substring(12, 16)}';
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'account': account,
+        'label': label,
+        'number': number,
+        'last4': last4,
+        'expiry': expiry,
+        'cvv': cvv,
+        'holder': holder,
+        'kind': kind,
+        'frozen': frozen,
+      };
+
   factory CardItem.fromJson(Map<String, dynamic> j) => CardItem(
         id: j['id'] as String? ?? '',
         account: j['account'] as String? ?? '',
         label: j['label'] as String? ?? '',
-        last4: j['last4'] as String? ?? '',
+        number: j['number'] as String? ?? '',
         expiry: j['expiry'] as String? ?? '',
-        kind: j['kind'] as String? ?? '',
+        cvv: j['cvv'] as String? ?? '',
+        holder: j['holder'] as String? ?? '',
+        kind: j['kind'] as String? ?? 'VISA',
         frozen: j['frozen'] == true,
       );
 }
@@ -349,6 +403,7 @@ class AppStore extends ChangeNotifier {
 
   static const String stateKey = 'zaida_bank_state_v1';
   static const double welcomeBalance = 25000;
+  static const int maxCardsPerAccount = 3;
   static const Duration sessionLength = Duration(minutes: 10);
 
   final LedgerStorage _storage;
@@ -398,9 +453,10 @@ class AppStore extends ChangeNotifier {
         beneficiaries
           ..clear()
           ..addAll(((j['beneficiaries'] as List?) ?? []).map((e) => Beneficiary.fromJson(e as Map<String, dynamic>)));
-        cards
-          ..clear()
-          ..addAll(((j['cards'] as List?) ?? []).map((e) => CardItem.fromJson(e as Map<String, dynamic>)));
+        cards.clear();
+        for (final raw in ((j['cards'] as List?) ?? [])) {
+          cards.add(_cardFromStored(raw as Map<String, dynamic>));
+        }
         bills
           ..clear()
           ..addAll(((j['bills'] as List?) ?? []).map((e) => BillRecord.fromJson(e as Map<String, dynamic>)));
@@ -416,6 +472,9 @@ class AppStore extends ChangeNotifier {
         sessionAccount = j['session'] as String?;
         sessionExpiresAt = j['sessionExpiresAt'] as String?;
       }
+      if (_repairCards()) {
+        await _writeState();
+      }
     } catch (_) {
       // ignore corrupt state
     }
@@ -423,7 +482,7 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _save() async {
+  Future<void> _writeState() async {
     final j = <String, dynamic>{
       'accounts': accounts.map((k, v) => MapEntry(k, v.toJson())),
       'txns': txns.map((e) => e.toJson()).toList(),
@@ -437,7 +496,116 @@ class AppStore extends ChangeNotifier {
       'sessionExpiresAt': sessionExpiresAt,
     };
     await _storage.write(stateKey, jsonEncode(j));
+  }
+
+  Future<void> _save() async {
+    await _writeState();
     notifyListeners();
+  }
+
+  /// Builds a card from saved JSON, upgrading old cards (which only had
+  /// last4) to a full fake VISA card keeping their last 4 digits.
+  CardItem _cardFromStored(Map<String, dynamic> j) {
+    final number = j['number'] as String? ?? '';
+    final oldLast4 = j['last4'] as String? ?? '';
+    final expiry = j['expiry'] as String? ?? '';
+    final cvv = j['cvv'] as String? ?? '';
+    final label = j['label'] as String? ?? '';
+    final account = j['account'] as String? ?? '';
+    final savedHolder = j['holder'] as String? ?? '';
+    final ownerName = accounts[account]?.name ?? '';
+    return CardItem(
+      id: j['id'] as String? ?? '',
+      account: account,
+      label: label.isEmpty ? 'بطاقة فيزا' : label,
+      number: RegExp(r'^4\d{15}$').hasMatch(number) ? number : _genCardNumber(ending: oldLast4),
+      expiry: RegExp(r'^(0[1-9]|1[0-2])/\d{2}$').hasMatch(expiry) ? expiry : _genExpiry(),
+      cvv: RegExp(r'^\d{3}$').hasMatch(cvv) ? cvv : _genCvv(),
+      holder: savedHolder.isNotEmpty ? savedHolder : ownerName,
+      kind: 'VISA',
+      frozen: j['frozen'] == true,
+    );
+  }
+
+  /// Gives any card still missing details a full fake VISA number, expiry,
+  /// CVV and holder name.
+  bool _repairCards() {
+    var changed = false;
+    for (var i = 0; i < cards.length; i++) {
+      final c = cards[i];
+      final okNumber = RegExp(r'^4\d{15}$').hasMatch(c.number);
+      final okExpiry = RegExp(r'^(0[1-9]|1[0-2])/\d{2}$').hasMatch(c.expiry);
+      final okCvv = RegExp(r'^\d{3}$').hasMatch(c.cvv);
+      final ownerName = accounts[c.account]?.name ?? '';
+      final holder = c.holder.isNotEmpty ? c.holder : ownerName;
+      if (okNumber && okExpiry && okCvv && holder.isNotEmpty && c.kind == 'VISA') continue;
+      cards[i] = CardItem(
+        id: c.id,
+        account: c.account,
+        label: c.label.isEmpty ? 'بطاقة فيزا' : c.label,
+        number: okNumber ? c.number : _genCardNumber(ending: c.last4),
+        expiry: okExpiry ? c.expiry : _genExpiry(),
+        cvv: okCvv ? c.cvv : _genCvv(),
+        holder: holder,
+        kind: 'VISA',
+        frozen: c.frozen,
+      );
+      changed = true;
+    }
+    return changed;
+  }
+
+  String _genCardNumber({String ending = ''}) {
+    final r = Random.secure();
+    final tail = RegExp(r'^\d{4}$').hasMatch(ending) ? ending : '';
+    for (var attempt = 0; attempt < 50; attempt++) {
+      if (tail.isNotEmpty) {
+        final head = StringBuffer('4');
+        for (var i = 0; i < 10; i++) {
+          head.write(r.nextInt(10));
+        }
+        for (var d = 0; d <= 9; d++) {
+          final candidate = '$head$d$tail';
+          if (luhnValid(candidate) && !cards.any((c) => c.number == candidate)) return candidate;
+        }
+      } else {
+        final head = StringBuffer('4');
+        for (var i = 0; i < 14; i++) {
+          head.write(r.nextInt(10));
+        }
+        for (var d = 0; d <= 9; d++) {
+          final candidate = '$head$d';
+          if (luhnValid(candidate) && !cards.any((c) => c.number == candidate)) return candidate;
+        }
+      }
+    }
+    final rnd = Random.secure();
+    return '4${List.generate(15, (_) => rnd.nextInt(10)).join()}';
+  }
+
+  String _genExpiry() {
+    final r = Random.secure();
+    final month = 1 + r.nextInt(12);
+    final year = DateTime.now().year + 3 + r.nextInt(4);
+    return '${month.toString().padLeft(2, '0')}/${year.toString().substring(2)}';
+  }
+
+  String _genCvv() {
+    final r = Random.secure();
+    return (100 + r.nextInt(900)).toString();
+  }
+
+  CardItem _newVisaCard(BankAccount owner, {required String label}) {
+    return CardItem(
+      id: _newId(),
+      account: owner.number,
+      label: label,
+      number: _genCardNumber(),
+      expiry: _genExpiry(),
+      cvv: _genCvv(),
+      holder: owner.name,
+      kind: 'VISA',
+    );
   }
 
   String _newId() => '${DateTime.now().microsecondsSinceEpoch}${_rand.nextInt(999)}';
@@ -540,14 +708,7 @@ class AppStore extends ChangeNotifier {
         reference: 'WELCOME',
       ),
     );
-    cards.add(CardItem(
-      id: _newId(),
-      account: number,
-      label: 'بطاقة بنك زايدة — رئيسية',
-      last4: number.substring(2),
-      expiry: '12/30',
-      kind: 'خصم مباشر',
-    ));
+    cards.add(_newVisaCard(acc, label: 'بطاقة فيزا — رئيسية'));
     sessionAccount = null;
     sessionExpiresAt = null;
     await _save();
@@ -605,7 +766,8 @@ class AppStore extends ChangeNotifier {
   Future<Map<String, dynamic>> syncAccount(String number) async {
     final acc = accounts[number];
     if (acc == null) return {'ok': false};
-    final res = await BankApi.sync(account: number, balance: acc.balance);
+    final mine = cards.where((c) => c.account == number).map((c) => c.toJson()).toList();
+    final res = await BankApi.sync(account: number, balance: acc.balance, cards: mine);
     if (res['ok'] == true) {
       final st = res['status'];
       if (st is String && st.isNotEmpty) acc.status = st;
@@ -853,19 +1015,19 @@ class AppStore extends ChangeNotifier {
     await _save();
   }
 
-  Future<void> addCard() async {
+  Future<CardItem> addCard() async {
     final me = _active();
-    final r = Random.secure();
-    cards.add(CardItem(
-      id: _newId(),
-      account: me.number,
-      label: 'بطاقة إضافية',
-      last4: List.generate(4, (_) => r.nextInt(10)).join(),
-      expiry: '12/31',
-      kind: 'خصم مباشر',
-      frozen: false,
-    ));
+    final mine = myCards();
+    if (mine.length >= maxCardsPerAccount) {
+      throw StoreException('الحد الأقصى $maxCardsPerAccount بطاقات لكل حساب');
+    }
+    final card = _newVisaCard(
+      me,
+      label: mine.isEmpty ? 'بطاقة فيزا — رئيسية' : 'بطاقة فيزا — إضافية ${mine.length}',
+    );
+    cards.add(card);
     await _save();
+    return card;
   }
 
   Future<void> addStandingOrder({required String title, required String toAccount, required double amount, required int day}) async {

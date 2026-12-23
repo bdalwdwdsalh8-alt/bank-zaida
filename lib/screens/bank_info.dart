@@ -33,9 +33,9 @@ class BankInfoScreen extends StatelessWidget {
                     child: const Icon(Icons.account_balance, color: ZColors.green, size: 34),
                   ),
                   const SizedBox(height: 8),
-                  const Text('بنك زايدة', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: ZColors.greenDark)),
+                  const Text('بنك زايدة', style: TextStyle(fontSize: 22.5, fontWeight: FontWeight.w900, color: ZColors.greenDark)),
                   const SizedBox(height: 4),
-                  const Text('خدمات مالية رقمية من زايدة — حساب، تحويلات، بطاقات، ومستفيدون.', textAlign: TextAlign.center, style: TextStyle(color: ZColors.grey, fontSize: 13, height: 1.6)),
+                  const Text('خدمات مالية رقمية من زايدة — حساب، تحويلات، بطاقات، ومستفيدون.', textAlign: TextAlign.center, style: TextStyle(color: ZColors.grey, fontSize: 14.5, height: 1.6)),
                 ],
               ),
             ),
@@ -47,9 +47,9 @@ class BankInfoScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(r[0], style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: ZColors.greenDark)),
+                      Text(r[0], style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: ZColors.greenDark)),
                       const SizedBox(height: 6),
-                      Text(r[1], style: const TextStyle(height: 1.6, fontSize: 13)),
+                      Text(r[1], style: const TextStyle(height: 1.6, fontSize: 14.5)),
                     ],
                   ),
                 ),

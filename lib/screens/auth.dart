@@ -194,12 +194,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 10),
                       const Text(
                         'بنك زايدة',
-                        style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w900),
+                        style: TextStyle(color: Colors.white, fontSize: 33.5, fontWeight: FontWeight.w900),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'حوّل، استلم، وادفع من محفظتك بسهولة وأمان',
-                        style: TextStyle(color: ZColors.goldSoft.withValues(alpha: 0.9), fontSize: 12),
+                        style: TextStyle(color: ZColors.goldSoft.withValues(alpha: 0.9), fontSize: 13.5),
                       ),
                       const SizedBox(height: 18),
                       if (expired)
@@ -215,7 +215,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: const Text(
                             'انتهت الجلسة — سجّل الدخول مرة ثانية',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: ZColors.goldSoft, fontSize: 13, fontWeight: FontWeight.w700),
+                            style: TextStyle(color: ZColors.goldSoft, fontSize: 14.5, fontWeight: FontWeight.w700),
                           ),
                         ),
                       TextField(
@@ -301,7 +301,7 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             Icon(icon, color: Colors.white70, size: 20),
             const SizedBox(height: 2),
-            Text(label, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+            Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
           ],
         ),
       ),
@@ -486,7 +486,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const Text(
                 'بنك زايدة',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: ZColors.greenDark),
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: ZColors.greenDark),
               ),
               const SizedBox(height: 16),
               TextField(
@@ -617,7 +617,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             Icon(Icons.add_a_photo_outlined, color: ZColors.green, size: 34),
                             SizedBox(height: 6),
                             Text('ارفع صورة المستند', style: TextStyle(fontWeight: FontWeight.w700)),
-                            Text('جواز / رقم وطني / رخصة قيادة / رقم قومي', style: TextStyle(color: ZColors.grey, fontSize: 12)),
+                            Text('جواز / رقم وطني / رخصة قيادة / رقم قومي', style: TextStyle(color: ZColors.grey, fontSize: 13.5)),
                           ],
                         )
                       : ClipRRect(
@@ -641,7 +641,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const Text(
                 'بعد التسجيل راح يوصلك تأكيد من المشرف لفتح الحساب — ما تقدر تسجّل الدخول قبل موافقته.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: ZColors.grey, fontSize: 12),
+                style: TextStyle(color: ZColors.grey, fontSize: 13.5),
               ),
             ],
           ),
@@ -694,13 +694,13 @@ class _PendingScreenState extends State<PendingScreen> {
             const SizedBox(height: 8),
             SelectableText(
               number,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: ZColors.greenDark),
+              style: const TextStyle(fontSize: 24.5, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: ZColors.greenDark),
             ),
             const SizedBox(height: 10),
             const Text(
               'احفظ هذا الرقم — بتستخدمه مع كلمة المرور لتسجيل الدخول بعد ما يوافق المشرف على فتح الحساب. راح يوصلك تأكيد أول ما يتم الموافقة.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, height: 1.5),
+              style: TextStyle(fontSize: 14.5, height: 1.5),
             ),
           ],
         ),
@@ -776,7 +776,7 @@ class _PendingScreenState extends State<PendingScreen> {
                     SelectableText(
                       widget.accountNumber,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: ZColors.greenDark),
+                      style: const TextStyle(fontSize: 24.5, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: ZColors.greenDark),
                     ),
                     const SizedBox(height: 10),
                     OutlinedButton.icon(
@@ -797,7 +797,7 @@ class _PendingScreenState extends State<PendingScreen> {
                     if (approved) ...[
                       const Icon(Icons.verified, color: ZColors.green, size: 46),
                       const SizedBox(height: 6),
-                      const Text('تمت الموافقة على فتح حسابك ✅', textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: ZColors.greenDark)),
+                      const Text('تمت الموافقة على فتح حسابك ✅', textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: ZColors.greenDark)),
                       const SizedBox(height: 6),
                       const Text('تقدر الآن تسجّل الدخول برقم حسابك وكلمة المرور.', textAlign: TextAlign.center, style: TextStyle(color: ZColors.grey)),
                     ] else if (rejected || banned) ...[
@@ -806,27 +806,27 @@ class _PendingScreenState extends State<PendingScreen> {
                       Text(
                         rejected ? 'تم رفض طلب فتح الحساب' : 'تم حظر الحساب — تواصل مع الإدارة',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: ZColors.red),
+                        style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: ZColors.red),
                       ),
                     ] else ...[
                       const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3)),
                       const SizedBox(height: 10),
-                      const Text('حسابك ناطر موافقة المشرف', textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: ZColors.greenDark)),
+                      const Text('حسابك ناطر موافقة المشرف', textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: ZColors.greenDark)),
                       const SizedBox(height: 6),
                       const Text(
                         'راح يوصلك تأكيد لفتح حسابك أول ما يوافق. الصفحة تتحقق لحالها كل 8 ثواني.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: ZColors.grey, fontSize: 13),
+                        style: TextStyle(color: ZColors.grey, fontSize: 14.5),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         sent ? 'تم إرسال طلبك وبياناتك للمشرف ✅' : 'لسا ما انرسل طلبك للمشرف',
-                        style: TextStyle(color: sent ? ZColors.green : ZColors.red, fontSize: 12, fontWeight: FontWeight.w700),
+                        style: TextStyle(color: sent ? ZColors.green : ZColors.red, fontSize: 13.5, fontWeight: FontWeight.w700),
                       ),
                     ],
                     if (_note != null) ...[
                       const SizedBox(height: 8),
-                      Text(_note!, textAlign: TextAlign.center, style: const TextStyle(color: ZColors.greenDark, fontWeight: FontWeight.w700, fontSize: 13)),
+                      Text(_note!, textAlign: TextAlign.center, style: const TextStyle(color: ZColors.greenDark, fontWeight: FontWeight.w700, fontSize: 14.5)),
                     ],
                   ],
                 ),
@@ -971,11 +971,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('استعادة الحساب', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: ZColors.greenDark)),
+                    const Text('استعادة الحساب', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 19, color: ZColors.greenDark)),
                     const SizedBox(height: 8),
                     const Text(
                       'اكتب رقم حسابك، اعمل تحقق من الوجه، وبنوصل طلبك للإدارة مع صورتك. بعد موافقتهم تحدد كلمة مرور جديدة.',
-                      style: TextStyle(fontSize: 13, height: 1.6, color: ZColors.grey),
+                      style: TextStyle(fontSize: 14.5, height: 1.6, color: ZColors.grey),
                     ),
                     const SizedBox(height: 14),
                     TextField(
@@ -1018,7 +1018,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(color: ZColors.greenSoft, borderRadius: BorderRadius.circular(12)),
-                  child: Text(_msg, style: const TextStyle(fontSize: 13, height: 1.6, color: ZColors.greenDark, fontWeight: FontWeight.w700)),
+                  child: Text(_msg, style: const TextStyle(fontSize: 14.5, height: 1.6, color: ZColors.greenDark, fontWeight: FontWeight.w700)),
                 ),
               ],
               if (_stage == 'done') ...[
@@ -1056,9 +1056,9 @@ class HelpScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(it[0], style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: ZColors.greenDark)),
+                    Text(it[0], style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: ZColors.greenDark)),
                     const SizedBox(height: 6),
-                    Text(it[1], style: const TextStyle(height: 1.6, fontSize: 13)),
+                    Text(it[1], style: const TextStyle(height: 1.6, fontSize: 14.5)),
                   ],
                 ),
               ),

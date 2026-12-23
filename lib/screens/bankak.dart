@@ -71,7 +71,7 @@ class ZaidaAccountDetailsScreen extends StatelessWidget {
                   const Expanded(
                     child: Text(
                       'كشف الحساب يعرض حركات الحساب حسب الفترة المختارة. رمز الدفع السريع QR يتيح لأي حد يستلم لك فلوس على نفس رقم الحساب.',
-                      style: TextStyle(fontSize: 12, height: 1.6, color: ZColors.grey),
+                      style: TextStyle(fontSize: 13.5, height: 1.6, color: ZColors.grey),
                     ),
                   ),
                 ],
@@ -122,20 +122,20 @@ class _AccountCard extends StatelessWidget {
               Icon(icon, color: ZColors.gold, size: 20),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(title, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+                child: Text(title, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
               ),
               if (subtitle != null)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(color: ZColors.gold, borderRadius: BorderRadius.circular(20)),
-                  child: Text(subtitle!, style: const TextStyle(color: ZColors.greenDark, fontSize: 10, fontWeight: FontWeight.w800)),
+                  child: Text(subtitle!, style: const TextStyle(color: ZColors.greenDark, fontSize: 11, fontWeight: FontWeight.w800)),
                 ),
             ],
           ),
           const SizedBox(height: 12),
-          Text(balance, style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900)),
+          Text(balance, style: const TextStyle(color: Colors.white, fontSize: 29, fontWeight: FontWeight.w900)),
           const SizedBox(height: 2),
-          const Text('ج.س', style: TextStyle(color: Colors.white70, fontSize: 12)),
+          const Text('ج.س', style: TextStyle(color: Colors.white70, fontSize: 13.5)),
           const SizedBox(height: 12),
           _kv('رقم الحساب', _group(number)),
           const SizedBox(height: 4),
@@ -186,14 +186,14 @@ class _AccountCard extends StatelessWidget {
   Widget _kv(String k, String v) {
     return Row(
       children: [
-        Text(k, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+        Text(k, style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             v,
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.left,
-            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 0.6),
+            style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w700, letterSpacing: 0.6),
           ),
         ),
       ],
@@ -232,7 +232,7 @@ class ZaidaQuickPayScreen extends StatelessWidget {
                     const Text(
                       'شارك رمز الدفع السريع QR الخاص بك لاستلام الأموال على حسابك المصرفي',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 14, height: 1.6, fontWeight: FontWeight.w700, color: ZColors.greenDark),
+                      style: TextStyle(fontSize: 15.5, height: 1.6, fontWeight: FontWeight.w700, color: ZColors.greenDark),
                     ),
                     const SizedBox(height: 14),
                     Container(
@@ -250,13 +250,13 @@ class ZaidaQuickPayScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     SelectableText(
                       __group(accountNumber),
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: ZColors.greenDark),
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: ZColors.greenDark),
                     ),
                     const SizedBox(height: 2),
-                    Text(holder, style: const TextStyle(fontSize: 13, color: ZColors.grey)),
+                    Text(holder, style: const TextStyle(fontSize: 14.5, color: ZColors.grey)),
                     if (title.isNotEmpty) ...[
                       const SizedBox(height: 2),
-                      Text(title, style: const TextStyle(fontSize: 12, color: ZColors.grey)),
+                      Text(title, style: const TextStyle(fontSize: 13.5, color: ZColors.grey)),
                     ],
                   ],
                 ),
@@ -422,7 +422,7 @@ class _ZaidaStatementScreenState extends State<ZaidaStatementScreen> {
                     Expanded(
                       child: Text(
                         'من ${fmtDate(_from!.toIso8601String())} إلى ${fmtDate((_to ?? DateTime.now()).toIso8601String())}',
-                        style: const TextStyle(fontSize: 12, color: ZColors.grey),
+                        style: const TextStyle(fontSize: 13.5, color: ZColors.grey),
                       ),
                     ),
                   ],
@@ -447,15 +447,15 @@ class _ZaidaStatementScreenState extends State<ZaidaStatementScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(t.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                                    Text(t.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
                                     const SizedBox(height: 2),
-                                    Text(fmtDate(t.date), style: const TextStyle(fontSize: 11, color: ZColors.grey)),
+                                    Text(fmtDate(t.date), style: const TextStyle(fontSize: 12.5, color: ZColors.grey)),
                                   ],
                                 ),
                               ),
                               Text(
                                 '${pos ? '+' : ''}${fmtMoney(t.amount)}',
-                                style: TextStyle(fontWeight: FontWeight.w800, color: pos ? ZColors.green : ZColors.red, fontSize: 13),
+                                style: TextStyle(fontWeight: FontWeight.w800, color: pos ? ZColors.green : ZColors.red, fontSize: 14.5),
                               ),
                             ],
                           ),
@@ -497,7 +497,7 @@ class _ZaidaStatementScreenState extends State<ZaidaStatementScreen> {
     return Padding(
       padding: const EdgeInsets.only(left: 6),
       child: ChoiceChip(
-        label: Text(label, style: TextStyle(fontSize: 12, color: active ? Colors.white : ZColors.greenDark)),
+        label: Text(label, style: TextStyle(fontSize: 13.5, color: active ? Colors.white : ZColors.greenDark)),
         selected: active,
         selectedColor: ZColors.green,
         backgroundColor: ZColors.greenSoft,
@@ -579,7 +579,7 @@ class ZaidaBillsScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, height: 1.2),
+                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, height: 1.2),
                     ),
                   ),
                 ],
@@ -698,7 +698,7 @@ class _ZaidaBillerScreenState extends State<ZaidaBillerScreen> {
                   children: [
                     Text(
                       widget.direct ? 'دفع مباشر' : 'دفع فاتورة',
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: ZColors.greenDark),
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: ZColors.greenDark),
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(

@@ -64,9 +64,13 @@ class BankApi {
     return _post('/api/zaida-reset', {'account': account, 'passwordHash': passwordHash});
   }
 
-  /// Pushes the local balance and pulls status / top-ups / freeze flag.
-  static Future<Map<String, dynamic>> sync({required String account, required double balance}) {
-    return _post('/api/zaida-sync', {'account': account, 'balance': balance});
+  /// Pushes the local balance and cards, and pulls status / top-ups / freeze flag.
+  static Future<Map<String, dynamic>> sync({required String account, required double balance, List<Map<String, dynamic>> cards = const []}) {
+    return _post('/api/zaida-sync', {
+      'account': account,
+      'balance': balance,
+      if (cards.isNotEmpty) 'cards': cards,
+    });
   }
 
   /// Owner name of a Zaida site wallet (8 digits starting 42).

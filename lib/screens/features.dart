@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../face_verify.dart';
@@ -44,8 +45,8 @@ Widget _menuTile(BuildContext context, IconData icon, String title, String subti
  decoration: const BoxDecoration(color: ZColors.greenSoft, shape: BoxShape.circle),
  child: Icon(icon, color: ZColors.green, size: 22),
  ),
- title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
- subtitle: Text(subtitle, style: const TextStyle(color: ZColors.grey, fontSize: 12)),
+ title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+ subtitle: Text(subtitle, style: const TextStyle(color: ZColors.grey, fontSize: 13.5)),
  trailing: const Icon(Icons.chevron_left, color: ZColors.green),
  onTap: onTap,
  ),
@@ -206,7 +207,7 @@ class _BankTransferScreenState extends State<BankTransferScreen> with SingleTick
  padding: EdgeInsets.zero,
  child: ListTile(
  title: Text(b.name, style: const TextStyle(fontWeight: FontWeight.w800)),
- subtitle: Text('${b.bank} · ${b.accountNumber}', textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 12)),
+ subtitle: Text('${b.bank} · ${b.accountNumber}', textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 13.5)),
  trailing: FilledButton(
  style: FilledButton.styleFrom(minimumSize: const Size(70, 36)),
  onPressed: () {
@@ -358,8 +359,8 @@ class BillsScreen extends StatelessWidget {
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
- Text('${b.category} — ${b.provider}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
- Text('${b.reference} · ${fmtDate(b.date)}', style: const TextStyle(color: ZColors.grey, fontSize: 11)),
+ Text('${b.category} — ${b.provider}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+ Text('${b.reference} · ${fmtDate(b.date)}', style: const TextStyle(color: ZColors.grey, fontSize: 12.5)),
  ],
  ),
  ),
@@ -579,7 +580,7 @@ class AccountDetailsScreen extends StatelessWidget {
  ),
  ),
  const SizedBox(height: 10),
- const Text('بنك زايدة — لا تتم أي عمليات مصرفية حقيقية', textAlign: TextAlign.center, style: TextStyle(color: ZColors.grey, fontSize: 11)),
+ const Text('بنك زايدة — لا تتم أي عمليات مصرفية حقيقية', textAlign: TextAlign.center, style: TextStyle(color: ZColors.grey, fontSize: 12.5)),
  ],
  ),
  );
@@ -591,9 +592,9 @@ class AccountDetailsScreen extends StatelessWidget {
  child: Row(
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
- Text(k, style: const TextStyle(color: ZColors.grey, fontSize: 13)),
+ Text(k, style: const TextStyle(color: ZColors.grey, fontSize: 14.5)),
  const SizedBox(width: 12),
- Expanded(child: Text(v, textAlign: TextAlign.left, textDirection: TextDirection.ltr, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13))),
+ Expanded(child: Text(v, textAlign: TextAlign.left, textDirection: TextDirection.ltr, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5))),
  ],
  ),
  );
@@ -639,11 +640,11 @@ class _CardlessWithdrawScreenState extends State<CardlessWithdrawScreen> {
  content: Column(
  mainAxisSize: MainAxisSize.min,
  children: [
- Text(code, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, letterSpacing: 6, color: ZColors.greenDark)),
+ Text(code, style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w900, letterSpacing: 6, color: ZColors.greenDark)),
  const SizedBox(height: 8),
  Text('المبلغ: ${fmtMoney(amount)} ج.س', style: const TextStyle(fontWeight: FontWeight.w700)),
  const SizedBox(height: 6),
- const Text('صالح 30 دقيقة — اطلبه من أي صراف آلي ()', textAlign: TextAlign.center, style: TextStyle(color: ZColors.grey, fontSize: 12)),
+ const Text('صالح 30 دقيقة — اطلبه من أي صراف آلي ()', textAlign: TextAlign.center, style: TextStyle(color: ZColors.grey, fontSize: 13.5)),
  ],
  ),
  actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('تم'))],
@@ -663,7 +664,7 @@ class _CardlessWithdrawScreenState extends State<CardlessWithdrawScreen> {
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.stretch,
  children: [
- const Text('أصدر رمز سحب من التطبيق واستلم مبلغك من الصراف الآلي بدون بطاقة.', style: TextStyle(color: ZColors.grey, fontSize: 13)),
+ const Text('أصدر رمز سحب من التطبيق واستلم مبلغك من الصراف الآلي بدون بطاقة.', style: TextStyle(color: ZColors.grey, fontSize: 14.5)),
  const SizedBox(height: 14),
  TextField(controller: _amountCtrl, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'المبلغ (ج.س)')),
  const SizedBox(height: 18),
@@ -705,7 +706,7 @@ class PayQrScreen extends StatelessWidget {
  ),
  const SizedBox(height: 10),
  Text(acc.number, textDirection: TextDirection.ltr, style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.1)),
- Text(acc.name, style: const TextStyle(color: ZColors.grey, fontSize: 12)),
+ Text(acc.name, style: const TextStyle(color: ZColors.grey, fontSize: 13.5)),
  ],
  ),
  ),
@@ -716,7 +717,7 @@ class PayQrScreen extends StatelessWidget {
  children: [
  const Text('ادفع برمز متجر', style: TextStyle(fontWeight: FontWeight.w800, color: ZColors.greenDark)),
  const SizedBox(height: 10),
- const Text('الدفع برمز المتجر قريباً — استخدم «تحويلات» حالياً.', style: TextStyle(color: ZColors.grey, fontSize: 12)),
+ const Text('الدفع برمز المتجر قريباً — استخدم «تحويلات» حالياً.', style: TextStyle(color: ZColors.grey, fontSize: 13.5)),
  ],
  ),
  ),
@@ -808,7 +809,7 @@ class _DepositsScreenState extends State<DepositsScreen> {
  ],
  ),
  const SizedBox(height: 6),
- Text('نسبة الربح: $_rate% سنوياً', style: const TextStyle(color: ZColors.grey, fontSize: 12)),
+ Text('نسبة الربح: $_rate% سنوياً', style: const TextStyle(color: ZColors.grey, fontSize: 13.5)),
  const SizedBox(height: 12),
  FilledButton(onPressed: _busy ? null : _openDeposit, child: const Text('فتح الوديعة')),
  ],
@@ -830,12 +831,12 @@ class _DepositsScreenState extends State<DepositsScreen> {
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
- Text('${fmtMoney(d.amount)} ج.س — ${d.months} شهر', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
- Text('${d.rate}% · استحقاق ${fmtDate(d.maturity)}', style: const TextStyle(color: ZColors.grey, fontSize: 11)),
+ Text('${fmtMoney(d.amount)} ج.س — ${d.months} شهر', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+ Text('${d.rate}% · استحقاق ${fmtDate(d.maturity)}', style: const TextStyle(color: ZColors.grey, fontSize: 12.5)),
  ],
  ),
  ),
- Text(d.status, style: const TextStyle(color: ZColors.green, fontSize: 12)),
+ Text(d.status, style: const TextStyle(color: ZColors.green, fontSize: 13.5)),
  ],
  ),
  ),
@@ -929,7 +930,7 @@ class BeneficiariesScreen extends StatelessWidget {
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
  Text(b.name, style: const TextStyle(fontWeight: FontWeight.w800)),
- Text('${b.bank} · ${b.accountNumber}', textDirection: TextDirection.ltr, style: const TextStyle(color: ZColors.grey, fontSize: 12)),
+ Text('${b.bank} · ${b.accountNumber}', textDirection: TextDirection.ltr, style: const TextStyle(color: ZColors.grey, fontSize: 13.5)),
  ],
  ),
  ),
@@ -980,8 +981,8 @@ class TransactionsScreen extends StatelessWidget {
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
- Text(t.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
- Text('${fmtDate(t.date)} · ${t.reference}', style: const TextStyle(color: ZColors.grey, fontSize: 11)),
+ Text(t.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+ Text('${fmtDate(t.date)} · ${t.reference}', style: const TextStyle(color: ZColors.grey, fontSize: 12.5)),
  ],
  ),
  ),
@@ -1000,85 +1001,216 @@ class TransactionsScreen extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class CardsScreen extends StatelessWidget {
- const CardsScreen({super.key});
+  const CardsScreen({super.key});
 
- @override
- Widget build(BuildContext context) {
- final store = StoreScope.of(context);
- final cards = store.myCards();
- return Scaffold(
- appBar: AppBar(title: const Text('إدارة البطاقات')),
- body: ListView(
- padding: const EdgeInsets.all(14),
- children: [
- for (final c in cards)
- Padding(
- padding: const EdgeInsets.only(bottom: 12),
- child: Column(
- children: [
- Container(
- height: 150,
- padding: const EdgeInsets.all(16),
- decoration: BoxDecoration(
- borderRadius: BorderRadius.circular(20),
- gradient: LinearGradient(
- colors: c.frozen ? [const Color(0xFF5A6B63), const Color(0xFF7B8C84)] : [ZColors.greenDark, ZColors.greenMid],
- begin: Alignment.topRight,
- end: Alignment.bottomLeft,
- ),
- ),
- child: Column(
- crossAxisAlignment: CrossAxisAlignment.start,
- children: [
- Row(
- children: [
- const Icon(Icons.account_balance, color: ZColors.gold, size: 20),
- const SizedBox(width: 6),
- const Text('بنك زايدة', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
- const Spacer(),
- if (c.frozen) const Text('مجمدة', style: TextStyle(color: ZColors.goldSoft, fontWeight: FontWeight.w800)),
- ],
- ),
- const Spacer(),
- Text('•••• •••• •••• ${c.last4}', style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
- const SizedBox(height: 6),
- Row(
- children: [
- Text(c.label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
- const Spacer(),
- Text(c.expiry, style: const TextStyle(color: Colors.white70, fontSize: 12)),
- ],
- ),
- ],
- ),
- ),
- const SizedBox(height: 8),
- Row(
- children: [
- Expanded(
- child: OutlinedButton.icon(
- onPressed: () => runSafe(context, () => store.toggleCard(c.id)),
- icon: Icon(c.frozen ? Icons.lock_open : Icons.lock_outline, size: 18),
- label: Text(c.frozen ? 'تفعيل البطاقة' : 'تجميد البطاقة'),
- ),
- ),
- ],
- ),
- ],
- ),
- ),
- OutlinedButton.icon(
- onPressed: () => runSafe(context, () async {
- await store.addCard();
- if (context.mounted) zSnack(context, 'تم إصدار بطاقة جديدة');
- }),
- icon: const Icon(Icons.add_card),
- label: const Text('إصدار بطاقة جديدة'),
- ),
- ],
- ),
- );
- }
+  @override
+  Widget build(BuildContext context) {
+    final store = StoreScope.of(context);
+    final cards = store.myCards();
+    final atLimit = cards.length >= AppStore.maxCardsPerAccount;
+    return Scaffold(
+      appBar: AppBar(title: const Text('إدارة البطاقات')),
+      body: ListView(
+        padding: const EdgeInsets.all(14),
+        children: [
+          Row(
+            children: [
+              const Text('بطاقاتي', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: ZColors.greenDark)),
+              const Spacer(),
+              Text(
+                '${cards.length} / ${AppStore.maxCardsPerAccount}',
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5, color: ZColors.grey),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (cards.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 18),
+              child: ZEmpty(text: 'لا يوجد بطاقات — أصدر بطاقة فيزا جديدة', icon: Icons.credit_card),
+            ),
+          for (final c in cards)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _VisaCardView(card: c),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => runSafe(context, () => store.toggleCard(c.id)),
+                          icon: Icon(c.frozen ? Icons.lock_open : Icons.lock_outline, size: 18),
+                          label: Text(c.frozen ? 'تفعيل البطاقة' : 'تجميد البطاقة'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton.outlined(
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(text: c.number));
+                          zSnack(context, 'تم نسخ رقم البطاقة');
+                        },
+                        icon: const Icon(Icons.copy, size: 18),
+                        tooltip: 'نسخ رقم البطاقة',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 4),
+          OutlinedButton.icon(
+            onPressed: atLimit
+                ? null
+                : () => runSafe(context, () async {
+                      await store.addCard();
+                      if (context.mounted) zSnack(context, 'تم إصدار بطاقة جديدة');
+                    }),
+            icon: const Icon(Icons.add_card),
+            label: const Text('إصدار بطاقة جديدة'),
+          ),
+          if (atLimit) ...[
+            const SizedBox(height: 8),
+            Text(
+              'وصلت للحد الأقصى — ${AppStore.maxCardsPerAccount} بطاقات لكل حساب',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: ZColors.grey, fontSize: 13.5, fontWeight: FontWeight.w700),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _VisaCardView extends StatelessWidget {
+  const _VisaCardView({required this.card});
+
+  final CardItem card;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = card;
+    final numberText = c.formattedNumber;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: LinearGradient(
+          colors: c.frozen ? [const Color(0xFF5A6B63), const Color(0xFF7B8C84)] : [ZColors.greenDark, ZColors.greenMid],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: (c.frozen ? Colors.black : ZColors.green).withValues(alpha: 0.25),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.account_balance, color: ZColors.gold, size: 20),
+                const SizedBox(width: 6),
+                const Text('بنك زايدة', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 17)),
+                const Spacer(),
+                if (c.frozen)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    margin: const EdgeInsets.only(right: 8),
+                    decoration: BoxDecoration(color: ZColors.goldSoft, borderRadius: BorderRadius.circular(8)),
+                    child: const Text('مجمدة', style: TextStyle(color: ZColors.greenDark, fontWeight: FontWeight.w800, fontSize: 12.5)),
+                  ),
+                const Text(
+                  'VISA',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, fontSize: 24.5, letterSpacing: 1.5),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(
+              width: 44,
+              height: 32,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                gradient: const LinearGradient(colors: [ZColors.goldSoft, ZColors.gold]),
+              ),
+            ),
+            const SizedBox(height: 14),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                numberText,
+                maxLines: 1,
+                style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: 1.4),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 5,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('اسم حامل البطاقة', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                      const SizedBox(height: 2),
+                      Text(
+                        c.holder.isEmpty ? '—' : c.holder,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w800),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('الانتهاء', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                      const SizedBox(height: 2),
+                      Text(c.expiry, style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w800)),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const Text('CVV', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                      const SizedBox(height: 2),
+                      Text(c.cvv, style: const TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w800)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              c.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1151,12 +1283,12 @@ class RequestsScreen extends StatelessWidget {
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
  Text(r.title, style: const TextStyle(fontWeight: FontWeight.w800)),
- if (r.note.isNotEmpty) Text(r.note, style: const TextStyle(color: ZColors.grey, fontSize: 12)),
- Text(fmtDate(r.date), style: const TextStyle(color: ZColors.grey, fontSize: 11)),
+ if (r.note.isNotEmpty) Text(r.note, style: const TextStyle(color: ZColors.grey, fontSize: 13.5)),
+ Text(fmtDate(r.date), style: const TextStyle(color: ZColors.grey, fontSize: 12.5)),
  ],
  ),
  ),
- Text(r.status, style: const TextStyle(color: ZColors.green, fontSize: 12, fontWeight: FontWeight.w700)),
+ Text(r.status, style: const TextStyle(color: ZColors.green, fontSize: 13.5, fontWeight: FontWeight.w700)),
  ],
  ),
  ),
@@ -1253,7 +1385,7 @@ class StandingOrdersScreen extends StatelessWidget {
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
  Text(s.title, style: const TextStyle(fontWeight: FontWeight.w800)),
- Text('يوم ${s.day} من الشهر · ${fmtMoney(s.amount)} ج.س · ${s.toAccount}', style: const TextStyle(color: ZColors.grey, fontSize: 11)),
+ Text('يوم ${s.day} من الشهر · ${fmtMoney(s.amount)} ج.س · ${s.toAccount}', style: const TextStyle(color: ZColors.grey, fontSize: 12.5)),
  ],
  ),
  ),
@@ -1323,9 +1455,9 @@ class EcommerceScreen extends StatelessWidget {
  children: [
  const Icon(Icons.shopping_bag_outlined, color: ZColors.green, size: 34),
  const SizedBox(height: 8),
- Text(it.key, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+ Text(it.key, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
  const SizedBox(height: 4),
- Text('${fmtMoney(it.value)} ج.س', style: const TextStyle(color: ZColors.greenDark, fontWeight: FontWeight.w700, fontSize: 12)),
+ Text('${fmtMoney(it.value)} ج.س', style: const TextStyle(color: ZColors.greenDark, fontWeight: FontWeight.w700, fontSize: 13.5)),
  ],
  ),
  ),
@@ -1411,7 +1543,7 @@ class _FxScreenState extends State<FxScreen> {
  children: [
  Icon(Icons.info_outline, size: 16, color: ZColors.grey),
  SizedBox(width: 6),
- Text('أسعار ة (تقريبية)', style: TextStyle(color: ZColors.grey, fontSize: 12)),
+ Text('أسعار ة (تقريبية)', style: TextStyle(color: ZColors.grey, fontSize: 13.5)),
  ],
  ),
  const Divider(),
@@ -1523,7 +1655,7 @@ class SettingsScreen extends StatelessWidget {
  children: [
  _menuTile(context, Icons.lock_outline, 'تعديل كلمة المرور', 'تغيير كلمة مرور الدخول', () => _changePassword(context)),
  _menuTile(context, Icons.face_retouching_natural, acc.faceEnrolled ? 'إعادة تسجيل الوجه' : 'تفعيل الدخول بالوجه', 'دخول سريع بالوجه بدون كلمة مرور', () => _enrollFace(context)),
- _menuTile(context, Icons.info_outline, 'عن التطبيق', 'بنك زايدة — بنك زايدة 1.0.0', () => zAlert(context, 'عن التطبيق', 'بنك زايدة — بنك زايدة 1.0.0.\nكل البيانات محفوظة على جهازك، ولا يوجد أي اتصال بأي بنك حقيقي.\nالاتصال بالإنترنت فقط لإرسال طلب فتح الحساب ومزامنة الحالة/الشحن.')),
+ _menuTile(context, Icons.info_outline, 'عن التطبيق', 'بنك زايدة — بنك زايدة 1.0.8', () => zAlert(context, 'عن التطبيق', 'بنك زايدة — بنك زايدة 1.0.8.\nكل البيانات محفوظة على جهازك، ولا يوجد أي اتصال بأي بنك حقيقي.\nالاتصال بالإنترنت فقط لإرسال طلب فتح الحساب ومزامنة الحالة/الشحن.')),
  _menuTile(context, Icons.restart_alt, 'إعادة تعيين البيانات الة', 'مسح الحسابات والعمليات المحفوظة على الجهاز', () async {
  final ok = await zConfirm(context, 'إعادة تعيين', 'سيتم مسح كل الحسابات والعمليات المحفوظة على هذا الجهاز. متأكد؟');
  if (ok && context.mounted) {

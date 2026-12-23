@@ -64,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
  mainAxisSize: MainAxisSize.min,
  crossAxisAlignment: CrossAxisAlignment.stretch,
  children: [
- const Text('الإشعارات', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+ const Text('الإشعارات', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
  const SizedBox(height: 8),
  if (list.isEmpty)
  const Padding(
@@ -80,8 +80,8 @@ class _HomeScreenState extends State<HomeScreen> {
  ListTile(
  dense: true,
  leading: Icon(t.amount >= 0 ? Icons.arrow_downward : Icons.arrow_upward, color: t.amount >= 0 ? ZColors.green : ZColors.red),
- title: Text(t.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
- subtitle: Text(fmtDate(t.date), style: const TextStyle(fontSize: 11)),
+ title: Text(t.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+ subtitle: Text(fmtDate(t.date), style: const TextStyle(fontSize: 12.5)),
  trailing: Text('${t.amount >= 0 ? '+' : ''}${fmtMoney(t.amount)}', style: TextStyle(fontWeight: FontWeight.w800, color: t.amount >= 0 ? ZColors.green : ZColors.red)),
  ),
  ],
@@ -115,8 +115,8 @@ class _HomeScreenState extends State<HomeScreen> {
  child: Column(
  crossAxisAlignment: CrossAxisAlignment.start,
  children: [
- Text('$greet، $firstName', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: ZColors.greenDark)),
- Text('بنك زايدة — بنك زايدة', style: TextStyle(fontSize: 11, color: ZColors.grey.withValues(alpha: 0.9))),
+ Text('$greet، $firstName', style: const TextStyle(fontSize: 21.5, fontWeight: FontWeight.w800, color: ZColors.greenDark)),
+ Text('بنك زايدة — بنك زايدة', style: TextStyle(fontSize: 12.5, color: ZColors.grey.withValues(alpha: 0.9))),
  ],
  ),
  ),
@@ -143,24 +143,24 @@ class _HomeScreenState extends State<HomeScreen> {
  children: [
  Row(
  children: [
- const Text('الرصيد المتاح', style: TextStyle(color: Colors.white70, fontSize: 13)),
+ const Text('الرصيد المتاح', style: TextStyle(color: Colors.white70, fontSize: 14.5)),
  const Spacer(),
  ],
  ),
  const SizedBox(height: 6),
  Text(
  '${fmtMoney(acc.balance)} ج.س',
- style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900),
+ style: const TextStyle(color: Colors.white, fontSize: 31.5, fontWeight: FontWeight.w900),
  ),
  const SizedBox(height: 8),
  Row(
  children: [
  const Icon(Icons.account_balance_wallet_outlined, color: Colors.white70, size: 15),
  const SizedBox(width: 6),
- Text(acc.number, textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white70, fontSize: 13, letterSpacing: 0.8)),
+ Text(acc.number, textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.white70, fontSize: 14.5, letterSpacing: 0.8)),
  const Spacer(),
  if (acc.frozen)
- const Text('موقوف', style: TextStyle(color: ZColors.goldSoft, fontWeight: FontWeight.w800, fontSize: 12)),
+ const Text('موقوف', style: TextStyle(color: ZColors.goldSoft, fontWeight: FontWeight.w800, fontSize: 13.5)),
  ],
  ),
  ],
@@ -171,7 +171,7 @@ class _HomeScreenState extends State<HomeScreen> {
  Container(
  padding: const EdgeInsets.all(10),
  decoration: BoxDecoration(color: const Color(0xFFFFE9E9), borderRadius: BorderRadius.circular(12)),
- child: const Text('الحساب موقوف — العمليات متوقفة حالياً. تواصل مع الإدارة.', textAlign: TextAlign.center, style: TextStyle(color: ZColors.red, fontWeight: FontWeight.w700, fontSize: 12)),
+ child: const Text('الحساب موقوف — العمليات متوقفة حالياً. تواصل مع الإدارة.', textAlign: TextAlign.center, style: TextStyle(color: ZColors.red, fontWeight: FontWeight.w700, fontSize: 13.5)),
  ),
  ],
  const SizedBox(height: 14),
@@ -179,7 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
  crossAxisCount: 3,
  shrinkWrap: true,
  physics: const NeverScrollableScrollPhysics(),
- childAspectRatio: 0.92,
+ childAspectRatio: 0.84,
  mainAxisSpacing: 10,
  crossAxisSpacing: 10,
  children: [

@@ -85,7 +85,7 @@ class _ZaidaSendToScreenState extends State<ZaidaSendToScreen> {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: Text('إلى حساب: ' + widget.target, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                  child: Text('إلى حساب: ' + widget.target, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
                 ),
                 TextField(
                   controller: _amountCtrl,

@@ -61,7 +61,7 @@ class _ZaidaKashiScreenState extends State<ZaidaKashiScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('ادخل رقم معرف كاشي', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: ZColors.greenDark)),
+                    const Text('ادخل رقم معرف كاشي', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: ZColors.greenDark)),
                     const SizedBox(height: 12),
                     TextField(
                       controller: _idCtrl,
@@ -162,9 +162,9 @@ class _ZaidaPresetPayScreenState extends State<ZaidaPresetPayScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(widget.category, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: ZColors.greenDark)),
+                Text(widget.category, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: ZColors.greenDark)),
                 const SizedBox(height: 4),
-                Text(widget.provider, style: const TextStyle(fontSize: 13, color: ZColors.grey)),
+                Text(widget.provider, style: const TextStyle(fontSize: 14.5, color: ZColors.grey)),
                 const SizedBox(height: 14),
                 TextField(
                   controller: _refCtrl,
@@ -212,7 +212,7 @@ class ZaidaFuelScreen extends StatelessWidget {
                 children: [
                   const Icon(Icons.local_gas_station_outlined, color: ZColors.green),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(kFuelProviders[i], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14))),
+                  Expanded(child: Text(kFuelProviders[i], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5))),
                   const Icon(Icons.chevron_left, color: ZColors.grey),
                 ],
               ),
@@ -245,7 +245,7 @@ class ZaidaOtherServicesScreen extends StatelessWidget {
                   children: [
                     Icon(Icons.account_balance_wallet_outlined, color: ZColors.green),
                     SizedBox(width: 10),
-                    Expanded(child: Text('رصيد Pay', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14))),
+                    Expanded(child: Text('رصيد Pay', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5))),
                     Icon(Icons.chevron_left, color: ZColors.grey),
                   ],
                 ),
@@ -259,7 +259,7 @@ class ZaidaOtherServicesScreen extends StatelessWidget {
                   children: [
                     Icon(Icons.account_balance_outlined, color: ZColors.green),
                     SizedBox(width: 10),
-                    Expanded(child: Text('تحويل لبنك آخر', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14))),
+                    Expanded(child: Text('تحويل لبنك آخر', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5))),
                     Icon(Icons.chevron_left, color: ZColors.grey),
                   ],
                 ),
@@ -386,7 +386,7 @@ class _ZaidaOtherBankScreenState extends State<ZaidaOtherBankScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('باستخدام رقم البطاقة', style: TextStyle(fontSize: 13, color: ZColors.grey)),
+                const Text('باستخدام رقم البطاقة', style: TextStyle(fontSize: 14.5, color: ZColors.grey)),
                 const SizedBox(height: 10),
                 TextField(controller: _cardCtrl, textDirection: TextDirection.ltr, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'رقم البطاقة')),
                 const SizedBox(height: 12),
@@ -451,7 +451,7 @@ class _ZaidaHistoryScreenState extends State<ZaidaHistoryScreen> {
                           RadioListTile<String>(
                             value: t,
                             groupValue: _type,
-                            title: Text(t, style: const TextStyle(fontSize: 13)),
+                            title: Text(t, style: const TextStyle(fontSize: 14.5)),
                             onChanged: (v) {
                               chosen = v;
                               Navigator.of(c).pop();
@@ -496,7 +496,7 @@ class _ZaidaHistoryScreenState extends State<ZaidaHistoryScreen> {
                     children: [
                       const Icon(Icons.filter_list, color: ZColors.green, size: 20),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(_type, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13))),
+                      Expanded(child: Text(_type, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5))),
                       const Icon(Icons.expand_more, color: ZColors.grey),
                     ],
                   ),
@@ -512,7 +512,7 @@ class _ZaidaHistoryScreenState extends State<ZaidaHistoryScreen> {
                         for (final g in groups.entries) ...[
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Text(g.key, style: const TextStyle(fontWeight: FontWeight.w800, color: ZColors.greenDark, fontSize: 14)),
+                            child: Text(g.key, style: const TextStyle(fontWeight: FontWeight.w800, color: ZColors.greenDark, fontSize: 15.5)),
                           ),
                           for (final t in g.value)
                             Container(
@@ -525,15 +525,15 @@ class _ZaidaHistoryScreenState extends State<ZaidaHistoryScreen> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(t.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                                        Text(t.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
                                         const SizedBox(height: 2),
-                                        Text('${fmtDate(t.date)} — ${t.reference}', style: const TextStyle(fontSize: 11, color: ZColors.grey)),
+                                        Text('${fmtDate(t.date)} — ${t.reference}', style: const TextStyle(fontSize: 12.5, color: ZColors.grey)),
                                       ],
                                     ),
                                   ),
                                   Text(
                                     '${t.amount >= 0 ? '+' : ''}${fmtMoney(t.amount)} ج.س',
-                                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: t.amount >= 0 ? ZColors.green : ZColors.red),
+                                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: t.amount >= 0 ? ZColors.green : ZColors.red),
                                   ),
                                 ],
                               ),
@@ -584,7 +584,7 @@ class ZaidaBeneficiariesManageScreen extends StatelessWidget {
                   children: [
                     Icon(c[1] as IconData, color: ZColors.green),
                     const SizedBox(width: 10),
-                    Expanded(child: Text(c[0] as String, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14))),
+                    Expanded(child: Text(c[0] as String, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5))),
                     const Icon(Icons.chevron_left, color: ZColors.grey),
                   ],
                 ),
@@ -634,7 +634,7 @@ class _ZaidaDepositRequestScreenState extends State<ZaidaDepositRequestScreen> {
                   child: SingleChildScrollView(
                     child: Text(
                       '1. الوديعة لأجل مربوطة بمدة محددة تختارها عند الطلب.\n2. أقل مبلغ للوديعة 5000 جنيه.\n3. لا يمكن سحب الوديعة قبل نهاية المدة إلا بموافقة الإدارة.\n4. التجديد التلقائي يعني تمديد الوديعة لنفس المدة عند انتهائها.\n5. الأرباح تُحسب حسب سياسة بنك زايدة المعتمدة.\n6. الوديعة تفتح بعد موافقة الإدارة.',
-                      style: TextStyle(fontSize: 13, height: 1.6),
+                      style: TextStyle(fontSize: 14.5, height: 1.6),
                     ),
                   ),
                 ),
@@ -642,7 +642,7 @@ class _ZaidaDepositRequestScreenState extends State<ZaidaDepositRequestScreen> {
                 Row(
                   children: [
                     Checkbox(value: ok, onChanged: (v) => setD(() => ok = v ?? false)),
-                    const Expanded(child: Text('أوافق على الشروط والقوانين', style: TextStyle(fontSize: 13))),
+                    const Expanded(child: Text('أوافق على الشروط والقوانين', style: TextStyle(fontSize: 14.5))),
                   ],
                 ),
               ],
@@ -726,7 +726,7 @@ class _ZaidaDepositRequestScreenState extends State<ZaidaDepositRequestScreen> {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    const Expanded(child: Text('تجديد تلقائي', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14))),
+                    const Expanded(child: Text('تجديد تلقائي', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5))),
                     Switch(value: _autoRenew, onChanged: (v) => setState(() => _autoRenew = v)),
                   ],
                 ),
@@ -793,9 +793,9 @@ class _BeneficiariesTab extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(b.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+              Text(b.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
               const SizedBox(height: 2),
-              Text('الحساب- ${b.accountNumber}', style: const TextStyle(fontSize: 12, color: ZColors.grey), textDirection: TextDirection.ltr),
+              Text('الحساب- ${b.accountNumber}', style: const TextStyle(fontSize: 13.5, color: ZColors.grey), textDirection: TextDirection.ltr),
               const SizedBox(height: 10),
               FilledButton(
                 onPressed: () => Navigator.of(context).push(
@@ -879,7 +879,7 @@ class _DirectPayTabState extends State<_DirectPayTab> {
             children: [
               const SizedBox(width: 34, height: 34, child: CircularProgressIndicator(strokeWidth: 3, color: ZColors.green)),
               const SizedBox(height: 14),
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: ZColors.greenDark)),
+              Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: ZColors.greenDark)),
             ],
           ),
         ),
@@ -969,7 +969,7 @@ class _DirectPayTabState extends State<_DirectPayTab> {
           children: [
             const Icon(Icons.check_circle, color: Colors.white),
             const SizedBox(width: 10),
-            Expanded(child: Text(body, style: const TextStyle(color: Colors.white, height: 1.6, fontSize: 13))),
+            Expanded(child: Text(body, style: const TextStyle(color: Colors.white, height: 1.6, fontSize: 14.5))),
           ],
         ),
       ),
@@ -1045,8 +1045,8 @@ class _DirectPayTabState extends State<_DirectPayTab> {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          SizedBox(width: 92, child: Text(label, style: const TextStyle(fontSize: 12, color: ZColors.grey))),
-          Expanded(child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
+          SizedBox(width: 92, child: Text(label, style: const TextStyle(fontSize: 13.5, color: ZColors.grey))),
+          Expanded(child: Text(value, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700))),
         ],
       ),
     );
@@ -1082,7 +1082,7 @@ class _DirectPayTabState extends State<_DirectPayTab> {
                 if (_err.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(_err, style: const TextStyle(fontSize: 12, color: ZColors.red, fontWeight: FontWeight.w700)),
+                    child: Text(_err, style: const TextStyle(fontSize: 13.5, color: ZColors.red, fontWeight: FontWeight.w700)),
                   ),
                 const SizedBox(height: 10),
                 FilledButton(onPressed: _busy ? null : _lookup, child: const Text('إرسال')),

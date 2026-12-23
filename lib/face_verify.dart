@@ -931,13 +931,13 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
                         const Text(
                           'التحقق من الوجه',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800),
+                          style: TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w800),
                         ),
                         const SizedBox(height: 12),
                         Text(
                           'بنستخدم الكاميرا الأمامية للتأكد أنك شخص حقيقي (حركات: رمش، يمين، يسار، أعلى، أسفل). بصمة الوجه تنحفظ مشفّرة على جهازك، وتنرسل صورة لك مع طلب فتح الحساب للمشرف.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 14, height: 1.6),
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 15.5, height: 1.6),
                         ),
                         const SizedBox(height: 16),
                         if (_modelsLoading)
@@ -948,7 +948,7 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
                                 children: [
                                   SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: ZColors.gold)),
                                   SizedBox(width: 10),
-                                  Text('جاري تجهيز التحقق من الوجه...', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                  Text('جاري تجهيز التحقق من الوجه...', style: TextStyle(color: Colors.white70, fontSize: 14.5)),
                                 ],
                               ),
                               const SizedBox(height: 10),
@@ -972,11 +972,11 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
                               Text(
                                 _modelsFailText(),
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(color: Color(0xFFFF9A9A), fontSize: 13, height: 1.4, fontWeight: FontWeight.w600),
+                                style: const TextStyle(color: Color(0xFFFF9A9A), fontSize: 14.5, height: 1.4, fontWeight: FontWeight.w600),
                               ),
                               if (_modelsCode != null) ...[
                                 const SizedBox(height: 4),
-                                Text('رمز الخطأ: $_modelsCode', style: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontSize: 11)),
+                                Text('رمز الخطأ: $_modelsCode', style: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontSize: 12.5)),
                               ],
                               const SizedBox(height: 10),
                               OutlinedButton.icon(
@@ -1425,7 +1425,7 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
                         child: Text(
                           _topText(),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                          style: const TextStyle(color: Colors.white, fontSize: 22.5, fontWeight: FontWeight.w800),
                         ),
                       ),
                       const SizedBox(width: 48),
@@ -1439,7 +1439,7 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
                       textDirection: TextDirection.ltr,
                       child: Text(
                         '${_step + 1}/${kFaceChallenges.length}',
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13, fontWeight: FontWeight.w700),
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 14.5, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
@@ -1476,7 +1476,7 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: _message != null ? const Color(0xFFFF6B6B) : Colors.white70,
-                          fontSize: 14,
+                          fontSize: 15.5,
                           fontWeight: _message != null ? FontWeight.w700 : FontWeight.w500,
                           height: 1.4,
                         ),
@@ -1514,7 +1514,7 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
         children: [
           const Icon(Icons.no_photography_outlined, color: Colors.white70, size: 54),
           const SizedBox(height: 12),
-          Text(message, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.5)),
+          Text(message, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 15.5, height: 1.5)),
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: _startCamera,

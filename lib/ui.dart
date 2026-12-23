@@ -24,19 +24,33 @@ ThemeData zTheme() {
     ),
     scaffoldBackgroundColor: ZColors.bg,
   );
+  final scaled = base.textTheme.apply(
+    fontFamily: 'Tajawal',
+    fontSizeFactor: 1.14,
+    bodyColor: ZColors.ink,
+    displayColor: ZColors.ink,
+  );
+  final textTheme = scaled.copyWith(
+    bodyLarge: scaled.bodyLarge?.copyWith(height: 1.35),
+    bodyMedium: scaled.bodyMedium?.copyWith(height: 1.35),
+    bodySmall: scaled.bodySmall?.copyWith(height: 1.3),
+    labelLarge: scaled.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+  );
   return base.copyWith(
+    textTheme: textTheme,
     appBarTheme: const AppBarTheme(
       backgroundColor: ZColors.greenDark,
       foregroundColor: Colors.white,
       elevation: 0,
       centerTitle: true,
-      titleTextStyle: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800),
+      titleTextStyle: TextStyle(fontFamily: 'Tajawal', color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      labelStyle: const TextStyle(color: ZColors.grey, fontSize: 13),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+      labelStyle: const TextStyle(fontFamily: 'Tajawal', color: ZColors.grey, fontSize: 15),
+      hintStyle: const TextStyle(fontFamily: 'Tajawal', color: ZColors.grey, fontSize: 15),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(color: Color(0xFFD5E0DA)),
@@ -54,21 +68,24 @@ ThemeData zTheme() {
       style: FilledButton.styleFrom(
         backgroundColor: ZColors.green,
         foregroundColor: Colors.white,
-        minimumSize: const Size.fromHeight(52),
+        minimumSize: const Size.fromHeight(54),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+        textStyle: const TextStyle(fontFamily: 'Tajawal', fontSize: 17, fontWeight: FontWeight.w800),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: ZColors.greenDark,
-        minimumSize: const Size.fromHeight(52),
+        minimumSize: const Size.fromHeight(54),
         side: const BorderSide(color: ZColors.green, width: 1.4),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: 'Tajawal', fontSize: 17, fontWeight: FontWeight.w700),
       ),
     ),
-    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+    snackBarTheme: const SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      contentTextStyle: TextStyle(fontFamily: 'Tajawal', fontSize: 15.5, fontWeight: FontWeight.w700, color: Colors.white),
+    ),
   );
 }
 
@@ -164,7 +181,7 @@ class ZTileButton extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: ZColors.ink, height: 1.2),
+              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: ZColors.ink, height: 1.2),
             ),
           ],
         ),
@@ -189,7 +206,7 @@ class ZEmpty extends StatelessWidget {
           children: [
             Icon(icon, size: 54, color: ZColors.grey.withValues(alpha: 0.6)),
             const SizedBox(height: 10),
-            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: ZColors.grey, fontSize: 15)),
+            Text(text, textAlign: TextAlign.center, style: const TextStyle(color: ZColors.grey, fontSize: 17)),
           ],
         ),
       ),
@@ -244,7 +261,7 @@ Future<void> showReceipt(
         children: [
           const Icon(Icons.check_circle, color: ZColors.green, size: 28),
           const SizedBox(width: 8),
-          Expanded(child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+          Expanded(child: Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800))),
         ],
       ),
       content: SingleChildScrollView(
@@ -256,13 +273,13 @@ Future<void> showReceipt(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   children: [
-                    Text(r.key, style: const TextStyle(color: ZColors.grey, fontSize: 13)),
+                    Text(r.key, style: const TextStyle(color: ZColors.grey, fontSize: 14.5)),
                     const Spacer(),
                     Flexible(
                       child: Text(
                         r.value,
                         textAlign: TextAlign.left,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
                       ),
                     ),
                   ],
@@ -270,10 +287,10 @@ Future<void> showReceipt(
               ),
             if (reference != null) ...[
               const Divider(),
-              Text('الرقم المرجعي: $reference', style: const TextStyle(color: ZColors.grey, fontSize: 12)),
+              Text('الرقم المرجعي: $reference', style: const TextStyle(color: ZColors.grey, fontSize: 13.5)),
             ],
             const SizedBox(height: 6),
-            const Text('بنك زايدة — لا عملية حقيقية', style: TextStyle(color: ZColors.grey, fontSize: 11)),
+            const Text('بنك زايدة — لا عملية حقيقية', style: TextStyle(color: ZColors.grey, fontSize: 12.5)),
           ],
         ),
       ),
