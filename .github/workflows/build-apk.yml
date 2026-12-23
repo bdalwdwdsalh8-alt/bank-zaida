@@ -162,10 +162,11 @@ jobs:
             sha256sum "$apk"
             "$BT/apksigner" verify --verbose --print-certs "$apk" | tee /tmp/apksigner.txt | head -20
             grep -q 'Verifies' /tmp/apksigner.txt
-            grep -q 'Verified using v1 scheme (JAR signing): true' /tmp/apksigner.txt
             grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' /tmp/apksigner.txt
             grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' /tmp/apksigner.txt
-            echo "signing schemes verified: v1=true v2=true v3=true"
+            "$BT/apksigner" verify --min-sdk-version 23 --verbose "$apk" | tee /tmp/apksigner_v1.txt | head -12
+            grep -q 'Verified using v1 scheme (JAR signing): true' /tmp/apksigner_v1.txt
+            echo "signing schemes verified: v1=true v2=true v3=true (v1 via --min-sdk-version 23)"
             "$BT/zipalign" -c -P 16 4 "$apk"
             echo "zipalign -c -P 16 4: OK"
             "$BT/aapt" dump badging "$apk" > /tmp/badging.txt
