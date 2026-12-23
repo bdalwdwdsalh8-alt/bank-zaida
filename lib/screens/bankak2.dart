@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../store.dart';
 import '../ui.dart';
-import 'bankak.dart';
 import 'common.dart';
+import 'bankak2_extra.dart';
 
 const List<String> kFuelProviders = [
   'النيل للبترول',
@@ -798,7 +798,7 @@ class _BeneficiariesTab extends StatelessWidget {
               const SizedBox(height: 10),
               FilledButton(
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => ZaidaBillerScreen(category: 'تحويل', direct: true)),
+                  MaterialPageRoute(builder: (_) => ZaidaSendToScreen(target: b.accountNumber)),
                 ),
                 child: const Text('تحويل'),
               ),
@@ -834,7 +834,7 @@ class _DirectPayTabState extends State<_DirectPayTab> {
       return;
     }
     final store = StoreScope.read(context);
-    final amount = await askAmount(context);
+    final amount = await askAmountZ(context);
     if (amount == null || amount <= 0 || !mounted) return;
     setState(() => _busy = true);
     try {

@@ -1,0 +1,15 @@
+bankak2: drop import :: ok
+bankak2: import extra :: ok
+bankak2: askAmount :: ok
+bankak2: send screen :: ok
+home: import :: ok
+home: transfers :: ok
+home: deposits :: ok
+home: beneficiaries :: ok
+home: history :: ok
+home: extra tiles :: ok
+pubspec: desc :: ok
+pubspec: version :: ok
+pubspec: fonts :: ok
+ui: fontFamily :: ok
+missing=0

@@ -16,6 +16,7 @@ class ZColors {
 ThemeData zTheme() {
   final base = ThemeData(
     useMaterial3: true,
+    fontFamily: 'Tajawal',
     colorScheme: ColorScheme.fromSeed(seedColor: ZColors.green).copyWith(
       primary: ZColors.green,
       secondary: ZColors.gold,

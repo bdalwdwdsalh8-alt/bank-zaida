@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../ui.dart';
 import 'bankak.dart';
+import 'bankak2.dart';
 import 'features.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -187,14 +188,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
                 children: [
-                  ZTileButton(icon: Icons.swap_horiz, label: 'تحويلات', onTap: () => _open(const TransfersScreen())),
+                  ZTileButton(icon: Icons.swap_horiz, label: 'تحويلات', onTap: () => _open(const ZaidaTransfersScreen())),
                   ZTileButton(icon: Icons.receipt_long, label: 'دفع فواتير', onTap: () => _open(const ZaidaBillsScreen())),
+                  ZTileButton(icon: Icons.wallet, label: 'رصيد كاشي', onTap: () => _open(const ZaidaKashiScreen())),
+                  ZTileButton(icon: Icons.local_gas_station_outlined, label: 'الوقود', onTap: () => _open(const ZaidaFuelScreen())),
+                  ZTileButton(icon: Icons.more_horiz, label: 'خدمات أخرى', onTap: () => _open(const ZaidaOtherServicesScreen())),
                   ZTileButton(icon: Icons.account_balance_wallet_outlined, label: 'تفاصيل الحساب', onTap: () => _open(const ZaidaAccountDetailsScreen())),
                   ZTileButton(icon: Icons.local_atm, label: 'سحب بدون بطاقة', onTap: () => _open(const CardlessWithdrawScreen())),
                   ZTileButton(icon: Icons.qr_code_2, label: 'بنك زايدة PAY', onTap: () => _open(const PayQrScreen())),
-                  ZTileButton(icon: Icons.savings_outlined, label: 'طلب الودائع الاستثمارية', onTap: () => _open(const DepositsScreen())),
-                  ZTileButton(icon: Icons.people_alt_outlined, label: 'إدارة المستفيدين', onTap: () => _open(const BeneficiariesScreen())),
-                  ZTileButton(icon: Icons.history, label: 'المعاملات السابقة', onTap: () => _open(const TransactionsScreen())),
+                  ZTileButton(icon: Icons.savings_outlined, label: 'طلب الودائع الاستثمارية', onTap: () => _open(const ZaidaDepositRequestScreen())),
+                  ZTileButton(icon: Icons.people_alt_outlined, label: 'إدارة المستفيدين', onTap: () => _open(const ZaidaBeneficiariesManageScreen())),
+                  ZTileButton(icon: Icons.history, label: 'المعاملات السابقة', onTap: () => _open(const ZaidaHistoryScreen())),
                   ZTileButton(icon: Icons.credit_card, label: 'إدارة البطاقات', onTap: () => _open(const CardsScreen())),
                   ZTileButton(icon: Icons.assignment_outlined, label: 'طلبات', onTap: () => _open(const RequestsScreen())),
                   ZTileButton(icon: Icons.event_repeat, label: 'أمر دفع دائم', onTap: () => _open(const StandingOrdersScreen())),

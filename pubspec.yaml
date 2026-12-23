@@ -1,7 +1,7 @@
 name: bank_zaida
-description: "بنك زايدة — Zaida Bank (نسخة تجريبية)"
+description: "بنك زايدة — Zaida Bank"
 publish_to: 'none'
-version: 1.0.3+4
+version: 1.0.4+5
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -34,3 +34,11 @@ flutter:
     - assets/icon.png
     - assets/models/face_net.tflite
     - assets/models/anti_spoof.tflite
+  fonts:
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/Tajawal-Regular.ttf
+        - asset: assets/fonts/Tajawal-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Tajawal-ExtraBold.ttf
+          weight: 800
