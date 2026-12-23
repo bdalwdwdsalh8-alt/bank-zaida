@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
@@ -822,6 +823,20 @@ class _FaceVerificationScreenState extends State<FaceVerificationScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final st = await Permission.camera.request();
+      if (!st.isGranted && mounted) {
+        await showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: const Text("إذن الكاميرا مطلوب"),
+            content: const Text("عشان نعمل التحقق من الوجه لازم تسمح للتطبيق يستعمل الكاميرا. من إعدادات التلفون ثم التطبيقات ثم زايدة ثم الصلاحيات ثم الكاميرا ثم السماح، وبعدها ارجع للتطبيق."),
+            actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('حسناً'))],
+          ),
+        );
+        if (mounted) Navigator.of(context).maybePop();
+      }
+    });
     _prepareModels();
   }
 
