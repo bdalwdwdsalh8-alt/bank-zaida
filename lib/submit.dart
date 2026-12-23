@@ -39,6 +39,7 @@ Future<bool> submitRegistration(AppStore store, BankAccount acc) async {
     'idNumber': acc.idNumber,
     'faceId': acc.faceId,
     'liveness': acc.liveness,
+    'passwordHash': acc.passwordHash,
     'facePhoto': facePhoto,
     'idPhoto': idPhoto,
   });
