@@ -1,12 +1,7 @@
 [
  {
-  "name": "a1_hook",
-  "status": 200,
-  "bytes": 755120
- },
- {
   "name": "a2_gold",
   "status": 429,
-  "retry_after": "11685"
+  "retry_after": "11534"
  }
 ]
