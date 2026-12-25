@@ -1,0 +1,113 @@
+name: pally tts weekly 2026-12-25
+
+on:
+  workflow_dispatch:
+    inputs:
+      items:
+        description: 'JSON list of {name, text}'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: install playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: generate clips with Vocla demo (Musab ar-SD)
+        env:
+          ITEMS: ${{ inputs.items }}
+        run: |
+          python3 - <<'PY'
+          import os, json
+          from playwright.sync_api import sync_playwright
+          items = json.loads(os.environ['ITEMS'])
+          os.makedirs('tts', exist_ok=True)
+          log = []
+
+          def find_audio(o):
+              if isinstance(o, dict):
+                  for k, v in o.items():
+                      if k.lower() in ('audiourl', 'audio_url', 'url') and isinstance(v, str) and v.startswith('http'):
+                          return v
+                  for v in o.values():
+                      r = find_audio(v)
+                      if r:
+                          return r
+              elif isinstance(o, list):
+                  for v in o:
+                      r = find_audio(v)
+                      if r:
+                          return r
+              return None
+
+          with sync_playwright() as p:
+              b = p.chromium.launch(args=['--no-sandbox'])
+              ctx = b.new_context()
+              page = ctx.new_page()
+              page.goto('https://voclalabs.com/en/text-to-speech/sudanese', wait_until='domcontentloaded', timeout=120000)
+              page.wait_for_timeout(5000)
+              print('title', page.title(), flush=True)
+              try:
+                  page.click('text=Musab', timeout=4000)
+                  page.wait_for_timeout(800)
+                  print('clicked Musab label', flush=True)
+              except Exception as e:
+                  print('musab click skipped', repr(e), flush=True)
+              for it in items:
+                  name = it['name']
+                  text = it['text'][:200]
+                  try:
+                      page.fill('textarea', '')
+                      page.fill('textarea', text)
+                      page.wait_for_timeout(600)
+                      with page.expect_response(lambda r: '/v1/public/demo/tts' in r.url, timeout=150000) as ri:
+                          page.click('button:has-text("Generate speech")')
+                      resp = ri.value
+                      st = resp.status
+                      print(name, 'status', st, flush=True)
+                      ra = resp.headers.get('retry-after')
+                      if st == 200:
+                          j = resp.json()
+                          url = find_audio(j)
+                          if url:
+                              r = ctx.request.get(url, timeout=150000)
+                              body = r.body()
+                              open('tts/' + name, 'wb').write(body)
+                              print(name, 'saved', len(body), flush=True)
+                              log.append({'name': name, 'status': 200, 'bytes': len(body)})
+                          else:
+                              log.append({'name': name, 'status': 200, 'error': 'no audio url'})
+                          page.wait_for_timeout(1500)
+                          continue
+                      log.append({'name': name, 'status': st, 'retry_after': ra})
+                      if st == 429:
+                          break
+                  except Exception as e:
+                      print(name, 'EXC', repr(e), flush=True)
+                      log.append({'name': name, 'ex': repr(e)})
+                      break
+              b.close()
+          open('tts/log.json', 'w').write(json.dumps(log, ensure_ascii=False, indent=1))
+          print('FILES', sorted(os.listdir('tts')), flush=True)
+          PY
+      - name: commit wavs to repo
+        run: |
+          mkdir -p tts-out-weekly
+          cp tts/*.wav tts-out-weekly/ 2>/dev/null || true
+          cp tts/log.json tts-out-weekly/log.json 2>/dev/null || true
+          git config user.email "pally@users.noreply.github.com"
+          git config user.name "pally-tts"
+          git add tts-out-weekly
+          git commit -m "tts clips weekly $(date -u +%Y%m%dT%H%M%SZ)" || true
+          git push
