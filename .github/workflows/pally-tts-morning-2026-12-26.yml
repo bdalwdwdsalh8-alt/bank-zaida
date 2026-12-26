@@ -1,12 +1,10 @@
 name: pally tts morning 2026-12-26
 
 on:
+  push:
+    paths:
+      - 'tts-request/**'
   workflow_dispatch:
-    inputs:
-      items:
-        description: 'JSON list of {name, text}'
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -25,9 +23,8 @@ jobs:
           pip install playwright
           python -m playwright install --with-deps chromium
       - name: generate clips with Vocla demo (Musab ar-SD)
-        env:
-          ITEMS: ${{ inputs.items }}
         run: |
+          export ITEMS="$(cat tts-request/items.json)"
           python3 - <<'PY'
           import os, json
           from playwright.sync_api import sync_playwright
@@ -97,7 +94,6 @@ jobs:
                       print(name, 'EXC', repr(e), flush=True)
                       log.append({'name': name, 'ex': repr(e)})
                       break
-              # screenshot of the market page
               try:
                   sp = ctx.new_page()
                   sp.set_viewport_size({'width': 1270, 'height': 900})
