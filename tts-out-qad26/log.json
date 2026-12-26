@@ -1,0 +1,32 @@
+[
+ {
+  "name": "n1_hook.wav",
+  "status": 200,
+  "bytes": 1499600
+ },
+ {
+  "name": "n2_fm.wav",
+  "status": 200,
+  "bytes": 759920
+ },
+ {
+  "name": "n3_eth.wav",
+  "status": 200,
+  "bytes": 871760
+ },
+ {
+  "name": "n4_unsc.wav",
+  "status": 200,
+  "bytes": 839600
+ },
+ {
+  "name": "n5_allies.wav",
+  "status": 200,
+  "bytes": 842480
+ },
+ {
+  "name": "n6_drones.wav",
+  "status": 429,
+  "retry_after": "3466"
+ }
+]
