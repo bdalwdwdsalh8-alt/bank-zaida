@@ -2,31 +2,11 @@
  {
   "name": "n1_hook.wav",
   "status": 200,
-  "bytes": 462800
- },
- {
-  "name": "n2_school.wav",
-  "status": 200,
-  "bytes": 686000
- },
- {
-  "name": "n3_reservoir.wav",
-  "status": 200,
-  "bytes": 442160
- },
- {
-  "name": "n4_army.wav",
-  "status": 200,
-  "bytes": 590000
- },
- {
-  "name": "n5_check.wav",
-  "status": 200,
-  "bytes": 784880
+  "bytes": 575120
  },
  {
   "name": "n6_outro.wav",
-  "status": 429,
-  "retry_after": "3507"
+  "status": 200,
+  "bytes": 412880
  }
 ]
