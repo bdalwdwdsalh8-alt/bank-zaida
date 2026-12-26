@@ -1,0 +1,32 @@
+[
+ {
+  "name": "n1_hook.wav",
+  "status": 200,
+  "bytes": 682640
+ },
+ {
+  "name": "n2_army.wav",
+  "status": 200,
+  "bytes": 942320
+ },
+ {
+  "name": "n3_wali.wav",
+  "status": 200,
+  "bytes": 776720
+ },
+ {
+  "name": "n4_rsf.wav",
+  "status": 200,
+  "bytes": 674960
+ },
+ {
+  "name": "n5_contra.wav",
+  "status": 200,
+  "bytes": 683600
+ },
+ {
+  "name": "n6_displ.wav",
+  "status": 429,
+  "retry_after": "3489"
+ }
+]
