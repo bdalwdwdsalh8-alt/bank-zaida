@@ -1,0 +1,27 @@
+[
+ {
+  "name": "a1_hook.wav",
+  "status": 200,
+  "bytes": 412880
+ },
+ {
+  "name": "a4_gold24.wav",
+  "status": 200,
+  "bytes": 322640
+ },
+ {
+  "name": "a5_gold21.wav",
+  "status": 200,
+  "bytes": 371120
+ },
+ {
+  "name": "a3_dollar.wav",
+  "status": 200,
+  "bytes": 343760
+ },
+ {
+  "name": "a6_riyal_euro.wav",
+  "status": 200,
+  "bytes": 431600
+ }
+]
